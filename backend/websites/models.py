@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator, validate_domain_name
 from django.db import models
 
-from .registry import TEMPLATE_CHOICES, template_choices
+from .registry import TEMPLATE_CHOICES, menu_choices, template_choices
 
 
 class Website(models.Model):
@@ -25,6 +25,13 @@ class Website(models.Model):
         )
     published_favicon_url = models.URLField(max_length=500, blank=True, editable=False)
    
+    draft_menu_style = models.CharField(max_length=20, blank=True)
+    published_menu_style = models.CharField(max_length=20, blank=True, editable=False)
+    draft_logo_url = models.URLField(max_length=500, blank=True, validators=[URLValidator(schemes=["https"])])
+    published_logo_url = models.URLField(max_length=500, blank=True, editable=False)
+    draft_announcement = models.CharField(max_length=160, blank=True)
+    published_announcement = models.CharField(max_length=160, blank=True, editable=False)
+
     published_template = models.CharField(max_length=50, choices=TEMPLATE_CHOICES, blank=True, editable=False)
     published_title = models.CharField(max_length=150, blank=True, editable=False)
     published_description = models.TextField(blank=True, editable=False)
@@ -38,6 +45,8 @@ class Website(models.Model):
             for name, separator, detail in [line.partition("|")]
         ):
             raise ValidationError({"draft_offerings": "Enter a name and, after |, a price or detail."})
+        if self.tenant_id and self.draft_menu_style not in dict(menu_choices(self.tenant.business_type.slug)):
+            raise ValidationError({"draft_menu_style": "Choose a menu style for this business type."})
         if self.tenant_id and self.template:
             choices = dict(template_choices(self.tenant.business_type.slug))
             if self.template not in choices:

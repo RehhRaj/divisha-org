@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
@@ -9,8 +10,9 @@ from kernel.policy import (
 from tenancy.models import Tenant
 
 from .models import Website
-from .registry import template_choices
-from .services import read_site, update_site
+from .navigation import resolve_navigation
+from .registry import menu_choices, template_choices
+from .services import MENU_FIELDS, read_site, update_site
 
 
 class DraftForm(forms.ModelForm):
@@ -19,6 +21,12 @@ class DraftForm(forms.ModelForm):
 
         business_type = self.instance.tenant.business_type.slug
         self.fields["template"].choices = template_choices(business_type)
+        self.fields["template"].label = "Website Design"
+        self.fields["draft_menu_style"] = forms.ChoiceField(
+            choices=menu_choices(business_type), required=False, label="Menu Style",
+        )
+        self.fields["draft_logo_url"].label = "Logo HTTPS URL"
+        self.fields["draft_announcement"].label = "Announcement (Brand Store)"
 
         offering_labels = {
             "restau": "Menu items",
@@ -45,7 +53,7 @@ class DraftForm(forms.ModelForm):
 
     class Meta:
         model = Website
-        fields = ["draft_title", "draft_description", "template", "draft_offerings", "draft_hours", "draft_contact",  "draft_favicon_url",]
+        fields = ["draft_title", "draft_description", "template", "draft_offerings", "draft_hours", "draft_contact",  "draft_favicon_url", "draft_menu_style", "draft_logo_url", "draft_announcement"]
 
 
 @login_required
@@ -63,6 +71,7 @@ def panel(request, slug):
     context = TenantContext(tenant.pk, request.user.pk, request.request_id)
     site = read_site(context)
     form = DraftForm(instance=site)
+    preview = None
     if request.method == "POST":
         if request.POST.get("action") == "publish":
 
@@ -79,13 +88,19 @@ def panel(request, slug):
             "draft_hours",
             "draft_contact",
             "draft_favicon_url",
+            *(f"draft_{name}" for name in MENU_FIELDS),
         )
         for field in optional_fields:
             if field not in fields:
                 fields[field] = getattr(site, field)
 
         form = DraftForm(fields, instance=site)
-        if form.is_valid():
+        if request.POST.get("action") == "preview":
+            if not allowed(context, EDIT_SITE):
+                raise PermissionDenied
+            if form.is_valid():
+                preview = {"navigation": resolve_navigation(form.instance, published=False)}
+        elif form.is_valid():
             for field in ("template", *optional_fields):
                 if field not in request.POST:
                     form.cleaned_data.pop(field)
@@ -96,6 +111,7 @@ def panel(request, slug):
             return redirect("tenant-panel", slug=slug)
     return render(request, "websites/panel.html", {
         "tenant": tenant, "form": form, "site": site,
+        "preview": preview,
         "can_edit": allowed(context, EDIT_SITE),
         "can_publish": allowed(context, PUBLISH_SITE),
     })

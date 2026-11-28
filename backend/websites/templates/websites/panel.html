@@ -5,9 +5,35 @@
 {% if can_edit %}
 <form method="post">
   {% csrf_token %}
-  {{ form.as_p }}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% if field.name != "draft_announcement" %}
+      <p>{{ field.label_tag }} {{ field }} {{ field.errors }}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</p>
+    {% endif %}
+  {% endfor %}
+  <details{% if form.draft_announcement.errors %} open{% endif %}>
+    <summary>Extra Settings</summary>
+    <p>{{ form.draft_announcement.label_tag }} {{ form.draft_announcement }} {{ form.draft_announcement.errors }}</p>
+  </details>
+  <button name="action" value="preview">Preview menu</button>
   <button name="action" value="save">Save draft</button>
 </form>
+{% if preview %}
+<section aria-label="Draft menu preview">
+  <h2>Draft menu preview</h2>
+  {% with menu=preview.navigation %}
+    {% if menu %}
+      {% if menu.announcement %}<p>{{ menu.announcement }}</p>{% endif %}
+      {% if menu.logo_url %}<img src="{{ menu.logo_url }}" alt="{{ tenant.name }}" height="40">{% endif %}
+      <p>{% for link in menu.links %}{{ link.label }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+      {% if menu.mobile_bottom_bar %}<p>Mobile placement: bottom bar</p>{% endif %}
+    {% else %}
+      <p>Uses the existing header.</p>
+    {% endif %}
+  {% endwith %}
+</section>
+{% endif %}
 {% else %}
 <h2>{{ site.draft_title }}</h2>
 <p>{{ site.draft_description }}</p>

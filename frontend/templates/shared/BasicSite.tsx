@@ -23,11 +23,13 @@ export function BasicSite({ page, loginUrl, section }: TenantSiteProps & {
     : layouts.classic;
 
   return (
-    <main className={`${styles.site} ${layoutClass}`} data-palette={palette}>
-      <SiteHeader section={section?.title} hours={page.hours} contact={page.contact} />
+    <main className={`${styles.site} ${layoutClass}`} data-palette={palette} id="home"
+      data-bottom-navigation={page.navigation?.mobile_bottom_bar || undefined}>
+      <SiteHeader section={section?.title} hours={page.hours} contact={page.contact}
+        navigation={page.navigation} title={page.title} />
       <article className={styles.content}>
         <header><h1>{page.title}</h1></header>
-        <div className={styles.details}><p>{page.description}</p></div>
+        <div id="about" className={styles.details}><p>{page.description}</p></div>
       </article>
       {section && (
         <section id="offerings" className={styles.section}>

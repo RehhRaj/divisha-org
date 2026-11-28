@@ -6,6 +6,7 @@ from django.conf import settings
 from ninja import NinjaAPI, Schema
 
 from .models import LandingPage, Website
+from .navigation import resolve_navigation
 from .registry import TEMPLATES
 
 
@@ -19,6 +20,19 @@ class Offering(Schema):
     detail: str
 
 
+class NavigationLink(Schema):
+    label: str
+    href: str
+
+
+class Navigation(Schema):
+    style: str
+    logo_url: str | None
+    announcement: str
+    links: list[NavigationLink]
+    mobile_bottom_bar: bool
+
+
 class PublishedPage(Schema):
     title: str
     description: str
@@ -29,6 +43,7 @@ class PublishedPage(Schema):
     hours: str
     contact: str
     favicon_url: str | None = None
+    navigation: Navigation | None = None
 
 
 class LandingLink(Schema):
@@ -92,6 +107,7 @@ def published_page(request, host: str = ""):
         hours=site.published_hours,
         contact=site.published_contact,
         favicon_url=site.published_favicon_url or None,
+        navigation=resolve_navigation(site, published=True),
         presentation=TemplatePresentation(layout=variant.layout, palette=variant.palette) if variant else None,
     )
 

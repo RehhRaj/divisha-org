@@ -102,6 +102,52 @@ class StageTests(TestCase):
         self.assertEqual(self.client.post(panel, {"action": "publish"}).status_code, 302)
         self.assertEqual(self.page("jeetu-restau").json()["offerings"][0]["detail"], "₹260")
 
+    def test_navigation_preview_save_and_publish_stay_tenant_scoped(self):
+        self.sign_in("jeetu_restau_admin")
+        panel = "/panel/t/jeetu-restau/"
+        template = self.page("jeetu-restau").json()["template"]
+        draft = {
+            "draft_title": "Jeetu Da Dhaba",
+            "draft_description": "About the restaurant",
+            "draft_offerings": "Paneer Tikka | ₹240",
+            "draft_menu_style": "brand-store",
+            "draft_logo_url": "https://example.com/logo.png",
+            "draft_announcement": "Weekend special",
+        }
+        preview = self.client.post(panel, {**draft, "action": "preview"})
+        self.assertContains(preview, "Draft menu preview")
+        self.assertContains(preview, "Weekend special")
+        self.assertFalse(AuditEvent.objects.exists())
+        self.assertEqual(Website.objects.get(tenant__slug="jeetu-restau").draft_menu_style, "")
+        self.assertEqual(self.client.post(panel, {**draft, "action": "save"}).status_code, 302)
+        self.assertIsNone(self.page("jeetu-restau").json()["navigation"])
+        self.assertEqual(self.client.post(panel, {"action": "publish"}).status_code, 302)
+        page = self.page("jeetu-restau").json()
+        self.assertEqual(page["template"], template)
+        self.assertEqual(page["navigation"], {
+            "style": "brand-store",
+            "logo_url": draft["draft_logo_url"],
+            "announcement": draft["draft_announcement"],
+            "links": [
+                {"label": "Home", "href": "#home"},
+                {"label": "Menu", "href": "#offerings"},
+                {"label": "About", "href": "#about"},
+            ],
+            "mobile_bottom_bar": False,
+        })
+        self.assertIsNone(self.page("teal-restau").json()["navigation"])
+
+    def test_navigation_rejects_an_incompatible_preset(self):
+        self.sign_in("apexacademy_edu_admin")
+        response = self.client.post("/panel/t/apexacademy-edu/", {
+            "action": "save",
+            "draft_title": "Apex Academy",
+            "draft_description": "School",
+            "draft_menu_style": "quick-order",
+        })
+        self.assertContains(response, "Select a valid choice")
+        self.assertFalse(AuditEvent.objects.exists())
+
     def test_panel_requires_login_and_csrf(self):
         url = "/panel/t/jeetu-restau/"
         self.assertRedirects(self.client.get(url), f"/panel/login/?next={url}")

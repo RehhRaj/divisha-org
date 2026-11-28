@@ -41,3 +41,33 @@ def template_choices(business_type):
 TEMPLATE_CHOICES = tuple(
     choice for business_type in TEMPLATES for choice in template_choices(business_type)
 )
+
+
+MENU_PRESETS = {
+    "quick-order": ("Quick Order", ("home", "offerings", "contact"), True),
+    "brand-store": ("Brand Store", ("home", "offerings", "about", "contact"), False),
+    "school": ("School", ("home", "offerings", "about", "contact"), False),
+    "tour": ("Tour", ("home", "offerings", "contact"), False),
+}
+
+BUSINESS_MENU_PRESETS = {
+    "restau": ("quick-order", "brand-store"),
+    "edu": ("school",),
+    "tour": ("tour",),
+}
+
+TEMPLATE_MENU_DEFAULTS = {
+    "restaurant-dhaba": "quick-order",
+    "restaurant-bistro": "brand-store",
+    "restaurant-cafe": "brand-store",
+}
+
+DEFAULT_MENU = "default"
+
+
+def menu_choices(business_type):
+    return (
+        ("", "Existing header"),
+        (DEFAULT_MENU, "Use website default"),
+        *((key, MENU_PRESETS[key][0]) for key in BUSINESS_MENU_PRESETS.get(business_type, ())),
+    )

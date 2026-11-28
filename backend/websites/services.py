@@ -8,6 +8,9 @@ from kernel.policy import EDIT_SITE, PUBLISH_SITE, VIEW_SITE, require
 from .models import Website
 
 
+MENU_FIELDS = ("menu_style", "logo_url", "announcement")
+
+
 def read_site(context):
     require(context, VIEW_SITE)
     return get_object_or_404(Website, tenant_id=context.tenant_id)
@@ -30,7 +33,10 @@ def update_site(context, action, fields=None):
 
         # for field in ("draft_offerings", "draft_hours", "draft_contact"):
 
-        for field in ("draft_offerings", "draft_hours", "draft_contact",  "draft_favicon_url"):
+        for field in (
+            "draft_offerings", "draft_hours", "draft_contact", "draft_favicon_url",
+            *(f"draft_{name}" for name in MENU_FIELDS),
+        ):
             if field in fields:
                 setattr(site, field, fields[field])
                 changes.append(field)
@@ -48,6 +54,10 @@ def update_site(context, action, fields=None):
             "published_offerings", "published_hours", "published_contact",
             "published_favicon_url",
         ]
+        for name in MENU_FIELDS:
+            field = f"published_{name}"
+            setattr(site, field, getattr(site, f"draft_{name}"))
+            changes.append(field)
     else:
         raise ValueError("Unsupported website action.")
     site.full_clean()

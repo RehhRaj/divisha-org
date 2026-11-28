@@ -7,9 +7,18 @@ export interface PublishedTenantSite {
   offerings?: { name: string; detail: string }[];
   hours?: string;
   contact?: string;
+  navigation?: SiteNavigation | null;
 }
 
 export interface TenantSiteProps {
   page: PublishedTenantSite;
   loginUrl: string;
+}
+
+export interface SiteNavigation {
+  style: string;
+  logo_url: string | null;
+  announcement: string;
+  links: { label: string; href: string }[];
+  mobile_bottom_bar: boolean;
 }
