@@ -113,6 +113,8 @@ class StageTests(TestCase):
             "draft_menu_style": "brand-store",
             "draft_logo_url": "https://example.com/logo.png",
             "draft_announcement": "Weekend special",
+            "draft_hero_image_url": "https://example.com/hero.jpg",
+            "draft_whatsapp_number": "919876543210",
         }
         preview = self.client.post(panel, {**draft, "action": "preview"})
         self.assertContains(preview, "Draft menu preview")
@@ -120,10 +122,16 @@ class StageTests(TestCase):
         self.assertFalse(AuditEvent.objects.exists())
         self.assertEqual(Website.objects.get(tenant__slug="jeetu-restau").draft_menu_style, "")
         self.assertEqual(self.client.post(panel, {**draft, "action": "save"}).status_code, 302)
-        self.assertIsNone(self.page("jeetu-restau").json()["navigation"])
+        unpublished = self.page("jeetu-restau").json()
+        self.assertIsNone(unpublished["navigation"])
+        self.assertIsNone(unpublished["hero_image_url"])
+        self.assertIsNone(unpublished["whatsapp_url"])
         self.assertEqual(self.client.post(panel, {"action": "publish"}).status_code, 302)
         page = self.page("jeetu-restau").json()
         self.assertEqual(page["template"], template)
+        self.assertEqual(page["site_name"], Website.objects.get(tenant__slug="jeetu-restau").tenant.name)
+        self.assertEqual(page["hero_image_url"], draft["draft_hero_image_url"])
+        self.assertEqual(page["whatsapp_url"], "https://wa.me/919876543210")
         self.assertEqual(page["navigation"], {
             "style": "brand-store",
             "logo_url": draft["draft_logo_url"],
@@ -135,7 +143,21 @@ class StageTests(TestCase):
             ],
             "mobile_bottom_bar": False,
         })
-        self.assertIsNone(self.page("teal-restau").json()["navigation"])
+        other_tenant = self.page("teal-restau").json()
+        self.assertIsNone(other_tenant["navigation"])
+        self.assertIsNone(other_tenant["hero_image_url"])
+        self.assertIsNone(other_tenant["whatsapp_url"])
+
+    def test_storefront_rejects_invalid_whatsapp_number(self):
+        self.sign_in("jeetu_restau_admin")
+        response = self.client.post("/panel/t/jeetu-restau/", {
+            "action": "save",
+            "draft_title": "Jeetu Da Dhaba",
+            "draft_description": "Restaurant",
+            "draft_whatsapp_number": "+91-9876543210",
+        })
+        self.assertContains(response, "Enter the country code and number using digits only.")
+        self.assertFalse(AuditEvent.objects.exists())
 
     def test_navigation_rejects_an_incompatible_preset(self):
         self.sign_in("apexacademy_edu_admin")

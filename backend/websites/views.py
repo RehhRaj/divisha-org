@@ -23,10 +23,17 @@ class DraftForm(forms.ModelForm):
         self.fields["template"].choices = template_choices(business_type)
         self.fields["template"].label = "Website Design"
         self.fields["draft_menu_style"] = forms.ChoiceField(
-            choices=menu_choices(business_type), required=False, label="Menu Style",
+            choices=menu_choices(business_type), required=False, label="Storefront Style",
         )
         self.fields["draft_logo_url"].label = "Logo HTTPS URL"
         self.fields["draft_announcement"].label = "Announcement (Brand Store)"
+
+        self.fields["draft_hero_image_url"].label = "Hero image HTTPS URL"
+        self.fields["draft_hero_image_url"].help_text = "Use a direct image URL for the homepage banner."
+        self.fields["draft_whatsapp_number"].label = "Public WhatsApp number"
+        self.fields["draft_whatsapp_number"].help_text = (
+            "Include the country code and digits only. Leave blank to hide WhatsApp."
+        )
 
         offering_labels = {
             "restau": "Menu items",
@@ -53,7 +60,11 @@ class DraftForm(forms.ModelForm):
 
     class Meta:
         model = Website
-        fields = ["draft_title", "draft_description", "template", "draft_offerings", "draft_hours", "draft_contact",  "draft_favicon_url", "draft_menu_style", "draft_logo_url", "draft_announcement"]
+        fields = [
+            "draft_title", "draft_description", "template", "draft_offerings",
+            "draft_hours", "draft_contact", "draft_favicon_url",
+            *(f"draft_{name}" for name in MENU_FIELDS),
+        ]
 
 
 @login_required

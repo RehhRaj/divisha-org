@@ -22,13 +22,35 @@ export function BasicSite({ page, loginUrl, section }: TenantSiteProps & {
     ? layouts[layout as keyof typeof layouts]
     : layouts.classic;
 
+  const storefrontStyle = page.navigation?.style;
+  const hasStorefront = storefrontStyle === "quick-order" || storefrontStyle === "brand-store";
+  const offeringLink = page.navigation?.links.find(({ href }) => href === "#offerings");
+  const showBottomNavigation = page.navigation && (
+    page.navigation.mobile_bottom_bar || page.whatsapp_url || (storefrontStyle === "brand-store" && offeringLink)
+  );
+
   return (
     <main className={`${styles.site} ${layoutClass}`} data-palette={palette} id="home"
-      data-bottom-navigation={page.navigation?.mobile_bottom_bar || undefined}>
+      data-storefront={hasStorefront || undefined}
+      data-bottom-navigation={!!showBottomNavigation || undefined}>
       <SiteHeader section={section?.title} hours={page.hours} contact={page.contact}
-        navigation={page.navigation} title={page.title} />
+        navigation={page.navigation} siteName={page.site_name?.trim() || page.title}
+        offerings={page.offerings} whatsappUrl={page.whatsapp_url} />
       <article className={styles.content}>
-        <header><h1>{page.title}</h1></header>
+        <header className={hasStorefront || page.hero_image_url ? styles.storefrontHero : undefined} data-style={storefrontStyle}>
+          {page.hero_image_url && <img className={styles.heroImage} src={page.hero_image_url} alt="" />}
+          <div className={hasStorefront || page.hero_image_url ? styles.heroCopy : undefined}>
+            <h1>{page.title}</h1>
+            {((offeringLink && hasStorefront) || page.whatsapp_url) && (
+              <div className={styles.heroActions}>
+                {offeringLink && hasStorefront && (
+                  <a href={offeringLink.href}>{storefrontStyle === "quick-order" ? `Browse ${offeringLink.label.toLowerCase()}` : offeringLink.label}</a>
+                )}
+                {page.whatsapp_url && <a href={page.whatsapp_url}>WhatsApp enquiry</a>}
+              </div>
+            )}
+          </div>
+        </header>
         <div id="about" className={styles.details}><p>{page.description}</p></div>
       </article>
       {section && (

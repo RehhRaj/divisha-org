@@ -35,6 +35,7 @@ class Navigation(Schema):
 
 class PublishedPage(Schema):
     title: str
+    site_name: str
     description: str
     template: str
     business_type: str
@@ -43,6 +44,8 @@ class PublishedPage(Schema):
     hours: str
     contact: str
     favicon_url: str | None = None
+    hero_image_url: str | None = None
+    whatsapp_url: str | None = None
     navigation: Navigation | None = None
 
 
@@ -96,6 +99,7 @@ def published_page(request, host: str = ""):
     )
     return PublishedPage(
         title=site.published_title,
+        site_name=site.tenant.name,
         description=site.published_description,
         template=site.published_template,
         business_type=business_type,
@@ -107,6 +111,11 @@ def published_page(request, host: str = ""):
         hours=site.published_hours,
         contact=site.published_contact,
         favicon_url=site.published_favicon_url or None,
+        hero_image_url=site.published_hero_image_url or None,
+        whatsapp_url=(
+            f"https://wa.me/{site.published_whatsapp_number}"
+            if site.published_whatsapp_number else None
+        ),
         navigation=resolve_navigation(site, published=True),
         presentation=TemplatePresentation(layout=variant.layout, palette=variant.palette) if variant else None,
     )
