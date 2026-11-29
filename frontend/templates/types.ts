@@ -1,5 +1,8 @@
 export interface PublishedTenantSite {
   title: string;
+  site_name?: string;
+  hero_image_url?: string | null;
+  whatsapp_url?: string | null;
   description: string;
   template: string;
   business_type: string;

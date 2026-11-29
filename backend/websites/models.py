@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 # from django.core.validators import validate_domain_name
-from django.core.validators import URLValidator, validate_domain_name
+from django.core.validators import RegexValidator, URLValidator, validate_domain_name
 from django.db import models
 
 from .registry import TEMPLATE_CHOICES, menu_choices, template_choices
@@ -31,6 +31,18 @@ class Website(models.Model):
     published_logo_url = models.URLField(max_length=500, blank=True, editable=False)
     draft_announcement = models.CharField(max_length=160, blank=True)
     published_announcement = models.CharField(max_length=160, blank=True, editable=False)
+    draft_hero_image_url = models.URLField(
+        max_length=500, blank=True, validators=[URLValidator(schemes=["https"])],
+    )
+    published_hero_image_url = models.URLField(max_length=500, blank=True, editable=False)
+    draft_whatsapp_number = models.CharField(
+        max_length=15, blank=True,
+        validators=[RegexValidator(
+            r"\A[1-9][0-9]{6,14}\Z",
+            "Enter the country code and number using digits only.",
+        )],
+    )
+    published_whatsapp_number = models.CharField(max_length=15, blank=True, editable=False)
 
     published_template = models.CharField(max_length=50, choices=TEMPLATE_CHOICES, blank=True, editable=False)
     published_title = models.CharField(max_length=150, blank=True, editable=False)

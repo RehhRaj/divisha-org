@@ -52,8 +52,8 @@ MENU_PRESETS = {
 
 BUSINESS_MENU_PRESETS = {
     "restau": ("quick-order", "brand-store"),
-    "edu": ("school",),
-    "tour": ("tour",),
+    "edu": ("school", "brand-store"),
+    "tour": ("tour", "brand-store"),
 }
 
 TEMPLATE_MENU_DEFAULTS = {
