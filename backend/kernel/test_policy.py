@@ -6,6 +6,8 @@ from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
+from dataclasses import FrozenInstanceError
+
 from kernel.models import Capability, Membership, Role
 from kernel.policy import (
     TenantContext,
@@ -142,3 +144,68 @@ class KernelPolicyTests(TestCase):
     def test_require_raises_permission_denied(self):
         with self.assertRaises(PermissionDenied):
             require(self.context(), EDIT_SITE)
+
+
+
+class TenantContextTests(TestCase):
+
+    def test_effective_actor_defaults_to_actor(self):
+        context = TenantContext(
+            tenant_id=1,
+            actor_id=10,
+            request_id=uuid4(),
+        )
+
+        self.assertEqual(context.effective_actor_id, 10)
+        self.assertIsNone(context.elevation_id)
+
+    def test_context_is_immutable(self):
+        context = TenantContext(1, 10, uuid4())
+
+        with self.assertRaises(FrozenInstanceError):
+            context.tenant_id = 2
+
+    def test_invalid_tenant_identity_is_rejected(self):
+        for value in (0, -1, None, "1", True):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    TenantContext(value, 10, uuid4())
+
+    def test_invalid_actor_identity_is_rejected(self):
+        for value in (0, -1, None, "10", True):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    TenantContext(1, value, uuid4())
+
+    def test_invalid_request_identity_is_rejected(self):
+        with self.assertRaises(ValueError):
+            TenantContext(1, 10, "invalid-request-id")
+
+    def test_invalid_effective_actor_is_rejected(self):
+        for value in (0, -1, "10", True):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    TenantContext(
+                        1,
+                        10,
+                        uuid4(),
+                        effective_actor_id=value,
+                    )
+
+    def test_identity_delegation_is_denied(self):
+        with self.assertRaises(PermissionDenied):
+            TenantContext(
+                1,
+                10,
+                uuid4(),
+                effective_actor_id=20,
+            )
+
+    def test_unsupported_elevation_is_denied(self):
+        with self.assertRaises(PermissionDenied):
+            TenantContext(
+                1,
+                10,
+                uuid4(),
+                elevation_id=uuid4(),
+            )

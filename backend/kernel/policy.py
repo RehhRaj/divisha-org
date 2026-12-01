@@ -12,11 +12,47 @@ PLATFORM_SUPPORT_GROUP = "Platform Support"
 CAPABILITIES = (VIEW_SITE, EDIT_SITE, PUBLISH_SITE)
 
 
+
 @dataclass(frozen=True)
 class TenantContext:
     tenant_id: int
     actor_id: int
     request_id: UUID
+    effective_actor_id: int | None = None
+    elevation_id: UUID | None = None
+
+    def __post_init__(self):
+        if type(self.tenant_id) is not int or self.tenant_id <= 0:
+            raise ValueError("Invalid tenant identity.")
+
+        if type(self.actor_id) is not int or self.actor_id <= 0:
+            raise ValueError("Invalid actor identity.")
+
+        if not isinstance(self.request_id, UUID):
+            raise ValueError("Invalid request identity.")
+
+        if self.effective_actor_id is None:
+            object.__setattr__(
+                self,
+                "effective_actor_id",
+                self.actor_id,
+            )
+
+        if (
+            type(self.effective_actor_id) is not int
+            or self.effective_actor_id <= 0
+        ):
+            raise ValueError("Invalid effective actor identity.")
+
+        if self.effective_actor_id != self.actor_id:
+            raise PermissionDenied(
+                "Identity delegation is not supported."
+            )
+
+        if self.elevation_id is not None:
+            raise PermissionDenied(
+                "Elevated access is not supported."
+            )
 
 
 def can_manage_platform(user):
@@ -52,7 +88,7 @@ def allowed(context, capability):
         return False
 
     return Membership.objects.filter(
-        user_id=context.actor_id,
+        user_id=context.effective_actor_id,
         user__is_active=True,
         role__tenant_id=context.tenant_id,
         role__tenant__active=True,
