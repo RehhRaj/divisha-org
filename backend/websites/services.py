@@ -8,7 +8,7 @@ from kernel.policy import EDIT_SITE, PUBLISH_SITE, VIEW_SITE, require
 from .models import Website
 
 
-MENU_FIELDS = ("menu_style", "logo_url", "announcement", "hero_image_url", "whatsapp_number")
+MENU_FIELDS = ("menu_style", "logo_url", "announcement", "hero_image_url", "whatsapp_number", "design", "cards", "story_image_url")
 
 
 def read_site(context):

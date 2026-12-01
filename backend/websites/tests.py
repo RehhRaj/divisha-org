@@ -91,7 +91,7 @@ class StageTests(TestCase):
         self.assertEqual(self.page("jeetu-restau").json()["offerings"], [])
         self.assertEqual(self.client.post(panel, {"action": "publish"}).status_code, 302)
         page = self.page("jeetu-restau").json()
-        self.assertEqual(page["offerings"], [{"name": "Paneer Tikka", "detail": "₹240"}])
+        self.assertEqual(page["offerings"], [{"name": "Paneer Tikka", "detail": "₹240",  "image_url": "" }])
         self.assertEqual(page["hours"], draft["draft_hours"])
         self.assertEqual(page["contact"], draft["draft_contact"])
         self.assertEqual(self.page("teal-restau").json()["offerings"], [])
@@ -262,7 +262,8 @@ class TemplatePilotTests(TestCase):
                 self.assertEqual(self.client.post(panel, {"action": "publish"}).status_code, 302)
                 name, detail = entry.split(" | ")
                 page = self.client.get("/api/page/", query).json()
-                self.assertEqual(page["offerings"], [{"name": name, "detail": detail}])
+                self.assertEqual(page["offerings"], [{"name": name, "detail": detail,  "image_url": ""}])
+
                 self.assertEqual(page["template"], variant)
 
         landing = self.client.get("/api/page/", {"host": "tour.divisha.org"}).json()

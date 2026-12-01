@@ -16,12 +16,48 @@ from .services import MENU_FIELDS, read_site, update_site
 
 
 class DraftForm(forms.ModelForm):
+    draft_whatsapp_number = forms.CharField(
+        required=False,
+        label="Public WhatsApp number",
+        help_text=(
+            "For India (+91), enter your 10-digit mobile number. "
+            "For another country, enter + followed by the country code and number. "
+            "Leave blank to hide WhatsApp."
+            ),
+
+        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"}),
+    )
+
+    def clean_draft_cards(self):
+        return self.cleaned_data.get("draft_cards") or []
+
+    def clean_draft_whatsapp_number(self):
+        value = "".join(self.cleaned_data["draft_whatsapp_number"].split())
+        number = value.removeprefix("+")
+
+        if (
+            not value.startswith("+")
+            and number.isascii()
+            and number.isdigit()
+            and len(number) == 10
+            and number != self.instance.draft_whatsapp_number
+        ):
+            return f"91{number}"
+
+        return number
+
+
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         business_type = self.instance.tenant.business_type.slug
         self.fields["template"].choices = template_choices(business_type)
-        self.fields["template"].label = "Website Design"
+        self.fields["template"].label = "Theme / palette"
+        self.fields["draft_design"].label = "Page layout"
+        self.fields["draft_cards"].label = "Featured cards"
+        self.fields["draft_cards"].help_text = 'JSON list: [{"name":"Item", "detail":"Price or description", "image_url":"https://..."}]'
+        self.fields["draft_story_image_url"].label = "Story image HTTPS URL"
         self.fields["draft_menu_style"] = forms.ChoiceField(
             choices=menu_choices(business_type), required=False, label="Storefront Style",
         )
@@ -30,10 +66,14 @@ class DraftForm(forms.ModelForm):
 
         self.fields["draft_hero_image_url"].label = "Hero image HTTPS URL"
         self.fields["draft_hero_image_url"].help_text = "Use a direct image URL for the homepage banner."
-        self.fields["draft_whatsapp_number"].label = "Public WhatsApp number"
-        self.fields["draft_whatsapp_number"].help_text = (
-            "Include the country code and digits only. Leave blank to hide WhatsApp."
-        )
+
+
+        # self.fields["draft_whatsapp_number"].label = "Public WhatsApp number"
+        # self.fields["draft_whatsapp_number"].help_text = (
+        #     "Include the country code and digits only. Leave blank to hide WhatsApp."
+        # )
+
+
 
         offering_labels = {
             "restau": "Menu items",
@@ -57,6 +97,10 @@ class DraftForm(forms.ModelForm):
         self.fields["draft_hours"].label = "Opening hours"
         self.fields["draft_contact"].label = "Address and contact details"
         self.fields["draft_contact"].help_text = "Put each phone number or email address on its own line to make it clickable."
+
+
+
+
 
     class Meta:
         model = Website
@@ -103,7 +147,11 @@ def panel(request, slug):
         )
         for field in optional_fields:
             if field not in fields:
-                fields[field] = getattr(site, field)
+                value = getattr(site, field)
+                if field == "draft_cards":
+                    import json
+                    value = json.dumps(value)
+                fields[field] = value
 
         form = DraftForm(fields, instance=site)
         if request.POST.get("action") == "preview":

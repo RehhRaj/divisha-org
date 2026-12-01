@@ -17,7 +17,7 @@ def resolve_navigation(site, *, published):
     _, items, bottom_bar = MENU_PRESETS[preset]
     offering_label = {"restau": "Menu", "edu": "Programmes", "tour": "Packages"}[business_type]
     destinations = {"home": ("Home", "#home")}
-    if getattr(site, f"{prefix}_offerings").strip():
+    if getattr(site, f"{prefix}_offerings").strip() or getattr(site, f"{prefix}_cards"):
         destinations["offerings"] = (offering_label, "#offerings")
     if getattr(site, f"{prefix}_description").strip():
         destinations["about"] = ("About", "#about")

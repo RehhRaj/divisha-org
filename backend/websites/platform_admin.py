@@ -37,6 +37,9 @@ class WebsiteAdmin(PlatformModelAdmin):
         "draft_offerings",
         "draft_hours",
         "draft_contact",
+        "draft_design", "draft_cards", "draft_story_image_url",
+        "draft_logo_url", "draft_hero_image_url", "draft_favicon_url",
+        "draft_menu_style", "draft_announcement", "draft_whatsapp_number",
     )
     list_display = ("tenant", "template", "published_at")
 

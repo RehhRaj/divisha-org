@@ -7,13 +7,15 @@
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% for field in form %}
-    {% if field.name != "draft_announcement" %}
+    {% if field.name != "draft_announcement" and field.name != "draft_offerings" and field.name != "draft_favicon_url" %}
       <p>{{ field.label_tag }} {{ field }} {{ field.errors }}
       {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</p>
     {% endif %}
   {% endfor %}
-  <details{% if form.draft_announcement.errors %} open{% endif %}>
-    <summary>Extra Settings</summary>
+  <details{% if form.draft_announcement.errors or form.draft_offerings.errors or form.draft_favicon_url.errors %} open{% endif %}>
+    <summary>Extra Settings / legacy content</summary>
+    <p>{{ form.draft_offerings.label_tag }} {{ form.draft_offerings }} {{ form.draft_offerings.errors }}</p>
+    <p>{{ form.draft_favicon_url.label_tag }} {{ form.draft_favicon_url }} {{ form.draft_favicon_url.errors }}</p>
     <p>{{ form.draft_announcement.label_tag }} {{ form.draft_announcement }} {{ form.draft_announcement.errors }}</p>
   </details>
   <button name="action" value="preview">Preview menu</button>

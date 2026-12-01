@@ -17,7 +17,8 @@ class TemplatePresentation(Schema):
 
 class Offering(Schema):
     name: str
-    detail: str
+    detail: str = ""
+    image_url: str = ""
 
 
 class NavigationLink(Schema):
@@ -34,6 +35,8 @@ class Navigation(Schema):
 
 
 class PublishedPage(Schema):
+    design: str = ""
+    story_image_url: str = ""
     title: str
     site_name: str
     description: str
@@ -98,12 +101,14 @@ def published_page(request, host: str = ""):
         None,
     )
     return PublishedPage(
+        design=site.published_design,
+        story_image_url=site.published_story_image_url,
         title=site.published_title,
         site_name=site.tenant.name,
         description=site.published_description,
         template=site.published_template,
         business_type=business_type,
-        offerings=[
+        offerings=[Offering(**card) for card in site.published_cards] or [
             Offering(name=name.strip(), detail=detail.strip())
             for line in site.published_offerings.splitlines() if line.strip()
             for name, _, detail in [line.partition("|")]

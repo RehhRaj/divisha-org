@@ -44,6 +44,13 @@ class Website(models.Model):
     )
     published_whatsapp_number = models.CharField(max_length=15, blank=True, editable=False)
 
+    draft_design = models.CharField(max_length=20, blank=True, choices=(("action", "Action First"), ("editorial", "Brand Editorial")))
+    published_design = models.CharField(max_length=20, blank=True, editable=False)
+    draft_cards = models.JSONField(default=list, blank=True)
+    published_cards = models.JSONField(default=list, blank=True, editable=False)
+    draft_story_image_url = models.URLField(max_length=500, blank=True, validators=[URLValidator(schemes=["https"])])
+    published_story_image_url = models.URLField(max_length=500, blank=True, editable=False)
+
     published_template = models.CharField(max_length=50, choices=TEMPLATE_CHOICES, blank=True, editable=False)
     published_title = models.CharField(max_length=150, blank=True, editable=False)
     published_description = models.TextField(blank=True, editable=False)
@@ -51,6 +58,8 @@ class Website(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def clean(self):
+        from .content import validate_cards
+        validate_cards(self.draft_cards)
         if any(
             not name.strip() or (separator and not detail.strip())
             for line in self.draft_offerings.splitlines() if line.strip()
