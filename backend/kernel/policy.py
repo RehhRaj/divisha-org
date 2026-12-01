@@ -33,15 +33,29 @@ def can_access_platform(user):
 
 
 def accessible_tenant_ids(user):
+    if not user.is_authenticated or not user.is_active:
+        return Membership.objects.none().values("role__tenant_id")
+
     return Membership.objects.filter(
-        user=user, role__tenant__active=True, role__capabilities__code=VIEW_SITE,
-    ).values("role__tenant_id")
+        user=user,
+        user__is_active=True,
+        role__tenant__active=True,
+        role__capabilities__code=VIEW_SITE,
+    ).values("role__tenant_id").distinct()
 
 
 def allowed(context, capability):
+    if not isinstance(context, TenantContext):
+        return False
+
+    if capability not in CAPABILITIES:
+        return False
+
     return Membership.objects.filter(
-        user_id=context.actor_id, user__is_active=True,
-        role__tenant_id=context.tenant_id, role__tenant__active=True,
+        user_id=context.actor_id,
+        user__is_active=True,
+        role__tenant_id=context.tenant_id,
+        role__tenant__active=True,
         role__capabilities__code=capability,
     ).exists()
 
