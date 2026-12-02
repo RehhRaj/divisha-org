@@ -4,6 +4,9 @@ from uuid import UUID
 from django.core.exceptions import PermissionDenied
 
 from .models import Membership
+from .resources import ResourceRef, ResourceScope
+
+
 
 VIEW_SITE = "website.view"
 EDIT_SITE = "website.edit"
@@ -99,3 +102,24 @@ def allowed(context, capability):
 def require(context, capability):
     if not allowed(context, capability):
         raise PermissionDenied
+
+
+def allowed_resource(context, capability, resource):
+    if not isinstance(context, TenantContext):
+        return False
+
+    if not isinstance(resource, ResourceRef):
+        return False
+
+    if resource.tenant_id != context.tenant_id:
+        return False
+
+    if resource.scope != ResourceScope.TENANT:
+        return False
+
+    return allowed(context, capability)
+
+
+def require_resource(context, capability, resource):
+    if not allowed_resource(context, capability, resource):
+        raise PermissionDenied("Resource access denied.")
