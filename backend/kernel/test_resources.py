@@ -1,9 +1,8 @@
-
 from dataclasses import FrozenInstanceError
 from uuid import uuid4
 
 from django.core.exceptions import PermissionDenied
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 from kernel.resources import ResourceRef, ResourceScope
 from kernel.policy import (
@@ -13,8 +12,7 @@ from kernel.policy import (
     allowed_resource,
     require_resource,
 )
-
-from kernel.test_policy import KernelPolicyTests
+from kernel.test_fixtures import KernelTestFixtures
 
 
 class ResourceContractTests(SimpleTestCase):
@@ -58,7 +56,8 @@ class ResourceContractTests(SimpleTestCase):
             )
 
 
-class ResourceAuthorizationTests(KernelPolicyTests):
+class ResourceAuthorizationTests(KernelTestFixtures, TestCase):
+    
 
     def resource(self, tenant=None, scope=ResourceScope.TENANT):
         return ResourceRef(
