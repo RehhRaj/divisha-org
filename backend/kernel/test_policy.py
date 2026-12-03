@@ -21,8 +21,10 @@ from kernel.test_fixtures import KernelTestFixtures
 
 
 
+
+
 class KernelPolicyTests(KernelTestFixtures, TestCase):
-    
+
     def test_valid_membership_allows_access(self):
         self.assertTrue(
             allowed(self.context(), VIEW_SITE)
