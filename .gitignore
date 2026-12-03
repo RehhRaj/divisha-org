@@ -8,3 +8,14 @@ node_modules/
 next-env.d.ts
 .env
 .env.local
+.venv/
+frontend/tsconfig.tsbuildinfo
+localhost--how to start django and nextjs.txt
+
+
+
+# TypeScript generated build cache
+*.tsbuildinfo
+
+# Private local development instructions
+/localhost--how to start django and nextjs.txt

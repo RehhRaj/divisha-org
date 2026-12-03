@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from ninja import NinjaAPI, Schema
+from tenancy.models import Domain
 
 from .models import LandingPage, Website
 from .navigation import resolve_navigation
@@ -17,7 +18,8 @@ class TemplatePresentation(Schema):
 
 class Offering(Schema):
     name: str
-    detail: str
+    detail: str = ""
+    image_url: str = ""
 
 
 class NavigationLink(Schema):
@@ -34,6 +36,8 @@ class Navigation(Schema):
 
 
 class PublishedPage(Schema):
+    design: str = ""
+    story_image_url: str = ""
     title: str
     site_name: str
     description: str
@@ -80,30 +84,53 @@ def published_page(request, host: str = ""):
         hostname = (urlsplit(f"//{host}").hostname or "").lower().removesuffix(".")
     except ValueError:
         hostname = ""
+
+
     missing = {"detail": "Website not found."}
     if not hostname or any(char in host for char in "/@?#"):
         return HTTPStatus.NOT_FOUND, missing
 
-    site = Website.objects.select_related("tenant__business_type").filter(
-        tenant__domains__hostname=hostname, tenant__active=True, published_at__isnull=False,
-    ).first()
+    tenant_id = (
+        Domain.objects.filter(hostname=hostname, tenant__active=True)
+        .values_list("tenant_id", flat=True)
+        .first()
+    )
+
+    site = None
+    if tenant_id is not None:
+        site = (
+            Website.objects.select_related("tenant__business_type")
+            .filter(
+                tenant_id=tenant_id,
+                tenant__domains__hostname=hostname,
+                tenant__active=True,
+                published_at__isnull=False,
+            )
+            .first()
+        )
+
     if site is None:
         landing = resolve_landing(hostname)
         if landing is None:
             return HTTPStatus.NOT_FOUND, missing
         return landing
+
     business_type = site.tenant.business_type.slug
+
+
     variant = next(
         (item for item in TEMPLATES.get(business_type, ()) if item.key == site.published_template),
         None,
     )
     return PublishedPage(
+        design=site.published_design,
+        story_image_url=site.published_story_image_url,
         title=site.published_title,
         site_name=site.tenant.name,
         description=site.published_description,
         template=site.published_template,
         business_type=business_type,
-        offerings=[
+        offerings=[Offering(**card) for card in site.published_cards] or [
             Offering(name=name.strip(), detail=detail.strip())
             for line in site.published_offerings.splitlines() if line.strip()
             for name, _, detail in [line.partition("|")]
@@ -144,6 +171,7 @@ def resolve_landing(hostname):
             if local and host.endswith(".divisha.org"):
                 href = f"http://{host.removesuffix('.divisha.org')}.localhost:3000/"
             links.append(LandingLink(label=business_page.business_type.name, href=href))
+
 
     return PublishedLanding(
         page_type="platform_landing" if page.business_type_id is None else "business_landing",

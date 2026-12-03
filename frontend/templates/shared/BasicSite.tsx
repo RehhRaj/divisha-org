@@ -23,14 +23,14 @@ export function BasicSite({ page, loginUrl, section }: TenantSiteProps & {
     : layouts.classic;
 
   const storefrontStyle = page.navigation?.style;
-  const hasStorefront = storefrontStyle === "quick-order" || storefrontStyle === "brand-store";
+  const hasStorefront = !!page.design || storefrontStyle === "quick-order" || storefrontStyle === "brand-store";
   const offeringLink = page.navigation?.links.find(({ href }) => href === "#offerings");
   const showBottomNavigation = page.navigation && (
     page.navigation.mobile_bottom_bar || page.whatsapp_url || (storefrontStyle === "brand-store" && offeringLink)
   );
 
   return (
-    <main className={`${styles.site} ${layoutClass}`} data-palette={palette} id="home"
+    <main className={`${styles.site} ${layoutClass}`} data-palette={palette} data-design={page.design || undefined} id="home"
       data-storefront={hasStorefront || undefined}
       data-bottom-navigation={!!showBottomNavigation || undefined}>
       <SiteHeader section={section?.title} hours={page.hours} contact={page.contact}
@@ -51,12 +51,12 @@ export function BasicSite({ page, loginUrl, section }: TenantSiteProps & {
             )}
           </div>
         </header>
-        <div id="about" className={styles.details}><p>{page.description}</p></div>
+        <div id="about" className={styles.details}><p>{page.description}</p>{page.story_image_url && <img className={styles.storyImage} src={page.story_image_url} alt="" />}</div>
       </article>
       {section && (
         <section id="offerings" className={styles.section}>
           <h2>{section.title}</h2>
-          {section.content}
+          {page.design ? <div className={styles.cards}>{page.offerings?.map((item, i) => <article className={styles.featureCard} key={i}>{item.image_url && <img src={item.image_url} alt="" loading="lazy" />}<div><h3>{item.name}</h3><p>{item.detail}</p>{page.whatsapp_url && <a href={page.whatsapp_url}>Enquire</a>}</div></article>)}</div> : section.content}
         </section>
       )}
       {page.hours && (

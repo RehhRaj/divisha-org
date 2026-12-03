@@ -1,4 +1,6 @@
 export interface PublishedTenantSite {
+  design?: string;
+  story_image_url?: string;
   title: string;
   site_name?: string;
   hero_image_url?: string | null;
@@ -7,7 +9,7 @@ export interface PublishedTenantSite {
   template: string;
   business_type: string;
   presentation?: { layout: string; palette: string } | null;
-  offerings?: { name: string; detail: string }[];
+  offerings?: { name: string; detail: string; image_url?: string }[];
   hours?: string;
   contact?: string;
   navigation?: SiteNavigation | null;
