@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -44,11 +45,70 @@ def env_list(name, default=""):
     ]
 
 
+def env_int(name, default, *, minimum, maximum):
+    """Read and validate a bounded integer environment value."""
+    value = os.environ.get(name, str(default)).strip()
+
+    if not re.fullmatch(r"[0-9]+", value):
+        raise ImproperlyConfigured(
+            f"{name} must be an integer."
+        )
+
+    try:
+        number = int(value)
+    except ValueError:
+        raise ImproperlyConfigured(
+            f"{name} must be a valid integer."
+        ) from None
+
+    if not minimum <= number <= maximum:
+        raise ImproperlyConfigured(
+            f"{name} must be between {minimum} and {maximum}."
+        )
+
+    return number
+
+
+def normalize_domain(value, name):
+    """Validate and normalize a configured DNS hostname."""
+    hostname = value.strip().lower().removesuffix(".")
+
+    if not hostname or len(hostname) > 253:
+        raise ImproperlyConfigured(
+            f"{name} must contain a valid hostname."
+        )
+
+    labels = hostname.split(".")
+
+    for label in labels:
+        if not re.fullmatch(
+            r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",
+            label,
+        ):
+            raise ImproperlyConfigured(
+                f"{name} must contain a valid hostname "
+                "without a scheme, port, path or wildcard."
+            )
+
+    return hostname
+
+
+def is_domain_or_subdomain(hostname, domain):
+    """Match a domain using complete DNS label boundaries."""
+    return (
+        hostname == domain
+        or hostname.endswith(f".{domain}")
+    )
+
+
 # ============================================================
 # 2. Application environment
 # ============================================================
 
-DEBUG = env_flag("DIVISHA_LOCAL")
+DIVISHA_LOCAL = env_flag("DIVISHA_LOCAL")
+
+DEBUG = DIVISHA_LOCAL
+
 USE_SQLITE = env_flag("DIVISHA_SQLITE")
 
 
@@ -91,6 +151,91 @@ else:
 CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS"
 )
+
+
+# ============================================================
+# 4A. Platform domains and frontend environment
+# ============================================================
+
+DIVISHA_PLATFORM_DOMAIN = normalize_domain(
+    required_env("DIVISHA_PLATFORM_DOMAIN"),
+    "DIVISHA_PLATFORM_DOMAIN",
+)
+
+DIVISHA_PLATFORM_ALIASES = tuple(
+    dict.fromkeys(
+        normalize_domain(value, "DIVISHA_PLATFORM_ALIASES")
+        for value in env_list("DIVISHA_PLATFORM_ALIASES")
+    )
+)
+
+DIVISHA_LOCAL_DOMAIN = normalize_domain(
+    os.environ.get("DIVISHA_LOCAL_DOMAIN", "localhost"),
+    "DIVISHA_LOCAL_DOMAIN",
+)
+
+if DIVISHA_PLATFORM_DOMAIN in DIVISHA_PLATFORM_ALIASES:
+    raise ImproperlyConfigured(
+        "Platform aliases must not duplicate the canonical domain."
+    )
+
+for hostname in (
+    DIVISHA_PLATFORM_DOMAIN,
+    *DIVISHA_PLATFORM_ALIASES,
+):
+    if "." not in hostname:
+        raise ImproperlyConfigured(
+            "Platform domains and aliases must be "
+            "fully qualified hostnames."
+        )
+
+    if (
+        is_domain_or_subdomain(hostname, "localhost")
+        or is_domain_or_subdomain(
+            hostname,
+            DIVISHA_LOCAL_DOMAIN,
+        )
+        or is_domain_or_subdomain(
+            DIVISHA_LOCAL_DOMAIN,
+            hostname,
+        )
+    ):
+        raise ImproperlyConfigured(
+            "Platform domains and development domains "
+            "must not overlap."
+        )
+
+
+if DIVISHA_LOCAL:
+
+    DIVISHA_FRONTEND_DEV_PORT = env_int(
+        "DIVISHA_FRONTEND_DEV_PORT",
+        3000,
+        minimum=1,
+        maximum=65535,
+    )
+
+    DIVISHA_FRONTEND_DEV_SCHEME = os.environ.get(
+        "DIVISHA_FRONTEND_DEV_SCHEME",
+        "http",
+    ).strip().lower()
+
+    if DIVISHA_FRONTEND_DEV_SCHEME not in ("http", "https"):
+        raise ImproperlyConfigured(
+            "DIVISHA_FRONTEND_DEV_SCHEME must be http or https."
+        )
+
+    DIVISHA_FRONTEND_DEV_ORIGIN = (
+        f"{DIVISHA_FRONTEND_DEV_SCHEME}://"
+        f"{DIVISHA_LOCAL_DOMAIN}:"
+        f"{DIVISHA_FRONTEND_DEV_PORT}"
+    )
+
+else:
+
+    DIVISHA_FRONTEND_DEV_PORT = None
+    DIVISHA_FRONTEND_DEV_SCHEME = None
+    DIVISHA_FRONTEND_DEV_ORIGIN = None
 
 
 # ============================================================
