@@ -24,10 +24,10 @@ Priority P0 = mandatory foundation/security; P1 = Next-MVP; P2 = fast-follow; P3
 | M00-06 | SQLite regression | Owner reported 79/79 |
 | M00-07 | Migration consistency | Zero pending on both engines; M00-EX01 missing pre-migration SQLite backup |
 | M00-08A | Baseline document | Created and reviewed; Markdown whitespace exception accepted |
-| M00-08B | Backlog | Installed locally and reviewed; final consistency corrections in progress |
+| M00-08B | Backlog | Installed locally; full content reviewed on 7 December 2026; corrected replacement prepared; local verification pending |
 | M00-08C | Architecture addendum | Approved decisions recorded; original V2.2 decisions preserved |
-| M00-08D | Documentation consistency | Consolidated review completed; final corrections and acceptance pending |
-| M00-09 | Development branch | Obtain approval for branch and documentation checkpoint order; proposed feature/next-mvp-v1 |
+| M00-08D | Documentation consistency | Consolidated review completed on 7 December 2026; missing M03-03 and formatting corrections prepared; local verification and acceptance pending |
+| M00-09 | Development branch | Approved branch feature/next-mvp-v1-2026-12-07 created from documentation checkpoint 6fe784a; Engineering Disclosure Register installed; final documentation commit pending |
 | M00-10 | Acceptance | Verify frontend build/type checks, applicable baseline checks, final Git state and owner sign-off; explicitly approve any deferrals |
 
 ## 3. M01 — Secure Foundation (P0)
@@ -70,7 +70,10 @@ Depends on M02. Contracts G01, G02, F02, I01. Platform-controlled subdomains fir
 |---|---|---|---|
 | M03-01 | Tenant lifecycle and profile metadata | M02 | Explicit lifecycle and suspension; country/timezone/currency validated; profile recommends rather than authorizes |
 | M03-02 | Owner identity and membership assignment | 01 | No implicit elevation; duplicate and inactive identities handled; authorized owner assignment audited |
+| M03-03 | Website/domain ownership and reservation design | 01 | Normalized unique domains, collision rejection, tenant-safe site association; no permanent one-site constraint; preserve existing URLs |
 | M03-04 | Atomic idempotent provisioning service | 01–03 | Tenant, owner, entitlement, Website activation, initial draft using the approved existing content structure, and domain created consistently; injected failure rolls back; retry safe |
+| M03-05 | Platform management workflow and demo seed safety | 04 | Authorized provisioning and suspension; explicit demo-only guard; no automatic production seed/reset; no hardcoded credentials |
+| M03-06 | Regression and isolation review | 01–05 | Two tenants provisioned independently; duplicate domain and unauthorized access rejected; both engines tested |
 
 ### M03-M04 implementation boundary
 
@@ -80,10 +83,6 @@ versioned CMS through a reviewed migration plan.
 
 M03 must not prematurely implement the complete versioned CMS.
 The exact transitional schema requires approval during M03 design.
-
-
-| M03-05 | Platform management workflow and demo seed safety | 04 | Authorized provisioning and suspension; explicit demo-only guard; no automatic production seed/reset; no hardcoded credentials |
-| M03-06 | Regression and isolation review | 01–05 | Two tenants provisioned independently; duplicate domain and unauthorized access rejected; both engines tested |
 
 ## 6. M04 — Versioned CMS (P1)
 
@@ -180,13 +179,11 @@ Run targeted tests, full regression on applicable engines, migration checks, rel
 - M00-EX01: missing pre-migration local SQLite backup; accepted local dummy-data exception, not a production precedent.
 - Frontend baseline build, hosted runtime checks, independent runtime/security verification and full migration assertion review remain outstanding.
 - PostgreSQL hosting is required before commercial private-data release; current SQLite hosting is demonstration only.
-
-
 - Exact schema, file paths, role model, MFA mechanism and CI provider details require milestone design review.
-
 - V2.2 organizational scopes, scoped availability and multiple websites remain architecture provisions. Initial delivery boundaries are recorded in the M00-08C architecture addendum. Any deviation from mandatory contracts requires explicit approval before implementation.
-
 - Task IDs, grouping and priority assignments are proposed engineering planning choices; they do not authorize implementation. Estimates are intentionally omitted until scope and dependencies are reviewed.
+- Engineering evidence, known limitations, approved exceptions, pending verification and closure criteria are maintained in `docs/engineering/Engineering_Disclosure_Register.md`.
 
+## 13. Next action
 
-Next action: complete M00-08D documentation acceptance, verify the frontend production build, prepare the approved development branch and obtain final M00 sign-off before starting M01.
+Next action: complete the first engineering documentation commit on feature/next-mvp-v1-2026-12-07, verify TypeScript and the frontend production build, review outstanding engineering disclosures and obtain final M00 sign-off before starting M01.

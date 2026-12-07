@@ -61,7 +61,8 @@ Python dependency check reported no broken requirements. This is not a vulnerabi
 - Starting SHA: `5917cf8b2083f584e948f59d340721555b864d2e`
 - GitHub branch HEAD verified through connector; local HEAD matched in owner terminal output.
 - Working tree clean and `git diff --check` reported no errors before documentation changes.
-- Proposed next branch: `feature/next-mvp-v1` (not created at baseline verification).
+- Active Next-MVP development branch: `feature/next-mvp-v1-2026-12-07`, created on 7 December 2026.
+- Documentation checkpoint: `6fe784a`, inherited from `feature/kernel-hardening-v22`.
 
 Recent source checkpoints: `1e4b297` environment hardening; `79247ee` validated domain configuration; `aa7cead` environment-driven domain resolution; `5455df1` regression tests; `5917cf8` unfinished milestone checkpoint.
 
@@ -144,7 +145,7 @@ Outstanding: full source and migration assertion review, independent runtime ver
 - `docs/architecture/Divisha_V2.2/`: long-term architecture and mandatory contracts.
 - `docs/engineering/Next_MVP_Baseline_V1.md`: approved delivery baseline and evidence.
 - `docs/engineering/Master_Implementation_Backlog.md`: actionable tasks, dependencies, priorities and acceptance criteria prepared under M00-08B.
-
 - `docs/architecture/Divisha_V2.2/06_Architecture_Addendum_and_Decisions.md`: historical architecture decisions and approved Next-MVP delivery amendments recorded under M00-08C.
+- `docs/engineering/Engineering_Disclosure_Register.md`: engineering evidence, known limitations, accepted exceptions, pending verification and closure criteria.
 
-Next: complete documentation consistency review, verify the frontend production build, prepare the approved development branch and obtain M00 acceptance. Then begin M01. No application source-code change, commit, push, database reset or deployment is authorized by this document alone.
+Next: complete final documentation verification and the first documentation commit on `feature/next-mvp-v1-2026-12-07`, verify TypeScript and the frontend production build, review outstanding disclosures and obtain M00 acceptance. Then begin M01. No application source-code change, commit, push, database reset or deployment is authorized by this document alone.
