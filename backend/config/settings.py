@@ -1,6 +1,8 @@
 import os
 import re
+from ipaddress import ip_address
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -101,6 +103,143 @@ def is_domain_or_subdomain(hostname, domain):
     )
 
 
+def validate_secret_key(value):
+    """Reject obviously weak or insecure Django secret keys."""
+    if (
+        len(value) < 50
+        or len(set(value)) < 5
+        or value.startswith("django-insecure-")
+        or value != value.strip()
+    ):
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY does not meet "
+            "minimum security requirements."
+        )
+
+    return value
+
+
+def validate_host(value, name, *, allow_subdomains=True):
+    """Validate a Django host without a scheme, port or path."""
+    if not value or value == "*":
+        raise ImproperlyConfigured(
+            f"{name} contains an invalid host."
+        )
+
+    if value.startswith("."):
+        if not allow_subdomains:
+            raise ImproperlyConfigured(
+                f"{name} contains an invalid host."
+            )
+
+        hostname = normalize_domain(value[1:], name)
+        return f".{hostname}"
+
+    if value.startswith("[") and value.endswith("]"):
+        try:
+            address = ip_address(value[1:-1])
+        except ValueError:
+            raise ImproperlyConfigured(
+                f"{name} contains an invalid IP address."
+            ) from None
+
+        if address.version != 6 or "%" in value:
+            raise ImproperlyConfigured(
+                f"{name} contains an invalid IPv6 address."
+            )
+
+        return f"[{address.compressed}]"
+
+    try:
+        address = ip_address(value)
+    except ValueError:
+        return normalize_domain(value, name)
+
+    if address.version != 4:
+        raise ImproperlyConfigured(
+            f"{name} requires bracketed IPv6 addresses."
+        )
+
+    return str(address)
+
+
+def validate_csrf_origin(value, *, local):
+    """Validate an explicitly configured trusted CSRF origin."""
+    name = "DJANGO_CSRF_TRUSTED_ORIGINS"
+
+    if any(
+        char.isspace()
+        or ord(char) < 32
+        or ord(char) == 127
+        for char in value
+    ):
+        raise ImproperlyConfigured(
+            f"{name} contains an invalid origin."
+        )
+
+    try:
+        origin = urlsplit(value)
+        port = origin.port
+    except ValueError:
+        raise ImproperlyConfigured(
+            f"{name} contains an invalid origin."
+        ) from None
+
+    allowed_schemes = ("http", "https") if local else ("https",)
+
+    if (
+        origin.scheme not in allowed_schemes
+        or not origin.hostname
+        or origin.username is not None
+        or origin.password is not None
+        or origin.path
+        or origin.query
+        or origin.fragment
+        or "?" in value
+        or "#" in value
+        or "\\" in value
+        or origin.netloc.endswith(":")
+        or port == 0
+    ):
+        raise ImproperlyConfigured(
+            f"{name} contains an invalid origin."
+        )
+
+    if not re.fullmatch(
+        r"(?:\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.*-]+)"
+        r"(?::[0-9]+)?",
+        origin.netloc,
+    ):
+        raise ImproperlyConfigured(
+            f"{name} contains an invalid origin authority."
+        )
+
+    hostname = origin.hostname
+
+    if hostname.startswith("*."):
+        hostname = normalize_domain(hostname[2:], name)
+        hostname = f"*.{hostname}"
+    elif ":" in hostname:
+        hostname = validate_host(
+            f"[{hostname}]",
+            name,
+            allow_subdomains=False,
+        )
+    else:
+        hostname = validate_host(
+            hostname,
+            name,
+            allow_subdomains=False,
+        )
+
+    authority = hostname
+
+    if port is not None:
+        authority = f"{authority}:{port}"
+
+    return f"{origin.scheme}://{authority}"
+
+
 # ============================================================
 # 2. Application environment
 # ============================================================
@@ -116,42 +255,45 @@ USE_SQLITE = env_flag("DIVISHA_SQLITE")
 # 3. Secret key
 # ============================================================
 
-SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 
-if SECRET_KEY == "django-insecure-divisha-local-only":
-    raise ImproperlyConfigured(
-        "The legacy hardcoded development secret is no longer allowed."
-    )
-
+SECRET_KEY = validate_secret_key(
+    required_env("DJANGO_SECRET_KEY")
+)
 
 # ============================================================
 # 4. Allowed hosts and trusted origins
 # ============================================================
 
 if DEBUG:
-    ALLOWED_HOSTS = env_list(
+    configured_hosts = env_list(
         "DJANGO_ALLOWED_HOSTS",
         "localhost,127.0.0.1",
     )
 else:
     required_env("DJANGO_ALLOWED_HOSTS")
-    ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
+    configured_hosts = env_list("DJANGO_ALLOWED_HOSTS")
 
-    if not ALLOWED_HOSTS:
-        raise ImproperlyConfigured(
-            "Production requires at least one allowed host."
-        )
+if not configured_hosts:
+    raise ImproperlyConfigured(
+        "At least one allowed host is required."
+    )
 
-    if "*" in ALLOWED_HOSTS:
-        raise ImproperlyConfigured(
-            "Wildcard ALLOWED_HOSTS is not permitted in production."
-        )
-
-
-CSRF_TRUSTED_ORIGINS = env_list(
-    "DJANGO_CSRF_TRUSTED_ORIGINS"
+ALLOWED_HOSTS = list(
+    dict.fromkeys(
+        validate_host(value, "DJANGO_ALLOWED_HOSTS")
+        for value in configured_hosts
+    )
 )
 
+
+CSRF_TRUSTED_ORIGINS = list(
+    dict.fromkeys(
+        validate_csrf_origin(value, local=DIVISHA_LOCAL)
+        for value in env_list(
+            "DJANGO_CSRF_TRUSTED_ORIGINS"
+        )
+    )
+)
 
 # ============================================================
 # 4A. Platform domains and frontend environment
@@ -339,14 +481,30 @@ else:
         database_user = os.environ.get("PGUSER", "divisha")
         database_password = os.environ.get("PGPASSWORD", "")
         database_host = os.environ.get("PGHOST", "127.0.0.1")
-        database_port = os.environ.get("PGPORT", "5432")
-
+        database_port = str(
+            env_int(
+                "PGPORT",
+                5432,
+                minimum=1,
+                maximum=65535,
+            )
+        )
     else:
         database_name = required_env("PGDATABASE")
         database_user = required_env("PGUSER")
         database_password = required_env("PGPASSWORD")
         database_host = required_env("PGHOST")
-        database_port = required_env("PGPORT")
+
+        required_env("PGPORT")
+
+        database_port = str(
+            env_int(
+                "PGPORT",
+                5432,
+                minimum=1,
+                maximum=65535,
+            )
+        )
 
     DATABASES = {
         "default": {
@@ -370,14 +528,83 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# ============================================================
+# 11. Transport, session and browser security
+# ============================================================
 
-# ============================================================
-# 11. Session and CSRF security
-# ============================================================
+# ------------------------------------------------------------
+# 11A. HTTPS and reverse proxy security
+# ------------------------------------------------------------
+
+# Hosted HTTPS redirection is managed by the hosting edge.
+# Verify the hosting configuration before deployment.
+SECURE_SSL_REDIRECT = False
+
+# Do not trust forwarded protocol headers until the proxy's
+# header sanitization behaviour has been verified.
+SECURE_PROXY_SSL_HEADER = None
+
+USE_X_FORWARDED_HOST = False
+
+USE_X_FORWARDED_PORT = False
+
+
+# ------------------------------------------------------------
+# 11B. HTTP Strict Transport Security
+# ------------------------------------------------------------
+
+# Enable HSTS only after HTTPS enforcement and certificate
+# coverage have been verified in the hosted environment.
+SECURE_HSTS_SECONDS = 0
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+
+SECURE_HSTS_PRELOAD = False
+
+
+# ------------------------------------------------------------
+# 11C. Session cookie security
+# ------------------------------------------------------------
 
 SESSION_COOKIE_SECURE = not DEBUG
 
+SESSION_COOKIE_HTTPONLY = True
+
+SESSION_COOKIE_SAMESITE = "Lax"
+
+# Keep session cookies restricted to the issuing host.
+SESSION_COOKIE_DOMAIN = None
+
+SESSION_COOKIE_PATH = "/"
+
+
+# ------------------------------------------------------------
+# 11D. CSRF cookie security
+# ------------------------------------------------------------
+
 CSRF_COOKIE_SECURE = not DEBUG
+
+# Preserve compatibility with Django's existing CSRF handling.
+CSRF_COOKIE_HTTPONLY = False
+
+CSRF_COOKIE_SAMESITE = "Lax"
+
+CSRF_COOKIE_DOMAIN = None
+
+CSRF_COOKIE_PATH = "/"
+
+
+# ------------------------------------------------------------
+# 11E. Browser security headers
+# ------------------------------------------------------------
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+SECURE_REFERRER_POLICY = "same-origin"
+
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+
+X_FRAME_OPTIONS = "DENY"
 
 
 # ============================================================
