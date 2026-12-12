@@ -158,3 +158,310 @@ No commit, push, merge, deployment, database reset or hosting purchase is author
 ## 10. Next action
 
 Install and verify this register, reconcile frontend evidence and deferred-work references in the M00 closure record, obtain final M00 acceptance, then commit and push only with owner approval. Start M01 in a new milestone chat using the verified repository checkpoint and these documents. No additional documentation framework is required for M00.
+
+
+---
+
+## 11. Dated reconciliation — 12 December 2026
+
+### 11.1 Current checkpoint
+
+- Architecture: Divisha Master Architecture V2.2.
+- Branch: `feature/next-mvp-v1-2026-12-07`.
+- HEAD: `441064ff32ce6d9063f164e4bc6375bd4a16a0c4`.
+- Active milestone: M01-01D.
+- Review step: R6.6.5 Step 6D.4.3.
+- Permanent frontend tests: 255/255 PASS.
+- TypeScript compilation: PASS.
+- Evidence classification: owner-reported local execution.
+- Current frontend changes remain uncommitted.
+- Production acceptance has not been granted.
+
+Sections 1–10 preserve the historical M00 checkpoint.
+Their historical next-action statements do not represent
+the current development position.
+
+### 11.2 Existing deferred work
+
+All existing DW-001 through DW-018 entries are preserved.
+
+No mandatory security or commercial release requirement
+is waived, removed or rescheduled by this reconciliation.
+
+Targeted frontend testing provides partial evidence
+towards DW-003 but does not close the complete
+project-wide test-assertion review.
+
+Local hosted-mode HTTPS simulation does not close
+DW-007 or establish actual hosted deployment acceptance.
+
+Owner-reported runtime evidence does not close DW-001.
+
+PostgreSQL isolation, restricted runtime roles,
+tenant-safe database constraints, privileged MFA,
+dependency and secret scanning, recovery rehearsal
+and production security assessment remain applicable.
+
+### 11.3 Additional tracking entries
+
+| ID | Classification | Outstanding work | Target / trigger | Disclosure |
+|---|---|---|---|---|
+| DW-019 | Architectural improvement | Unified request-level environment policy evaluation | Later owner-approved scope | ED-R6.6.5-01 |
+| DW-020 | Scheduled mandatory verification | Framework lifecycle compatibility regression | Before framework upgrade acceptance | ED-R6.6.5-03 |
+| DW-021 | Architectural improvement | Environment-driven canonical hostname aliases | Applicable M05 configuration work | ED-R6.6.5-04 |
+| DW-022 | Architectural improvement | Tenant management URL configuration | Approved portal or management design | ED-R6.6.5-05 |
+| DW-023 | Outstanding integration verification | Actual Django API integration | R6.7; before M01-01D acceptance | ED-R6.6.5-07 |
+| DW-024 | Documentation deliverable | Field Development and Testing Handbook | Proposed after M01-01D acceptance; owner-approved scope | ED-R6.6.5-08 |
+| DW-025 | Outstanding evidence preservation | Durable regression and diagnostic evidence | R6.6.6 | ED-R6.6.5-09 |
+
+All additional entries remain OPEN unless separately
+verified and closed.
+
+These entries supplement the original DV, SM and PD
+tracking categories with explicit architectural and
+documentation work descriptions.
+
+The technical lead proposes the identifiers, detailed
+scope and closure criteria. They do not independently
+authorize implementation or further deferral.
+
+### 11.4 DW-019 — Environment policy evaluation
+
+Status: OPEN / DEFERRED by project owner.
+
+Reason:
+The metadata implementation evaluates local environment
+classification separately from the published URL policy.
+
+Current safeguard:
+Both evaluations use centralized environment classification.
+
+Risk:
+Future policy changes could introduce inconsistent
+behavior if the two consumers are not maintained together.
+
+No demonstrated vulnerability or functional failure
+has been established from the current implementation.
+
+Proposed improvement:
+Carry validated environment state through the successful
+PageLoadResult where appropriate.
+
+Closure criteria:
+
+- Review and approve the implementation scope.
+- Preserve request-scoped isolation.
+- Avoid duplicated environment policy logic.
+- Preserve local canonical suppression.
+- Preserve hosted canonical behavior.
+- Pass applicable local and hosted-mode regression tests.
+
+Owner explicitly deferred implementation on
+12 December 2026.
+
+Do not implement automatically during M01-01D closure.
+
+### 11.5 DW-020 — Framework compatibility regression
+
+Status: OPEN; recurring verification requirement.
+
+Reason:
+The request-scoped WeakMap depends on the observed
+Next.js headers object lifecycle.
+
+Current safeguard:
+Next.js 16.4.6 source inspection and owner-reported
+runtime regression support the current implementation
+within the tested scope.
+
+Risk:
+Future framework versions or rendering paths may
+change request object identity or lifecycle behavior.
+
+Closure criteria for each applicable upgrade:
+
+- Review framework lifecycle changes.
+- Verify metadata and page request deduplication.
+- Verify error-recovery request behavior.
+- Verify concurrent tenant isolation.
+- Verify concurrent requests for the same tenant.
+- Verify unique request identifiers.
+- Verify timeout and redirect rejection behavior.
+- Review request-cache lifetime and retention concerns.
+- Record the tested framework version and evidence.
+
+Do not accept an affected framework upgrade solely
+because compilation and production build succeed.
+
+### 11.6 DW-021 — Canonical hostname configuration
+
+Status: OPEN.
+
+Reason:
+The current frontend retains a hardcoded platform
+canonical hostname alias.
+
+Target:
+Applicable M05 configuration and metadata work,
+or earlier approved correction if a concrete defect
+is established.
+
+Closure criteria:
+
+- Approve environment-driven canonical alias design.
+- Validate configured domains and aliases.
+- Preserve tenant-specific canonical behavior.
+- Preserve local canonical suppression.
+- Reject malformed hostname configurations.
+- Verify actual backend and frontend integration.
+- Pass metadata and runtime regression tests.
+
+### 11.7 DW-022 — Tenant management URL configuration
+
+Status: OPEN.
+
+Reason:
+The current tenant login URL is derived from the
+configured Django API origin.
+
+Target:
+Applicable approved portal or management architecture.
+
+Closure criteria:
+
+- Approve management URL configuration requirements.
+- Validate the configured management origin.
+- Preserve secure transport requirements.
+- Preserve tenant login and authorization boundaries.
+- Verify actual login routing.
+- Verify local and hosted configuration behavior.
+- Pass applicable security and integration tests.
+
+Do not introduce a separate portal architecture
+without approved requirements.
+
+### 11.8 DW-023 — Actual Django integration
+
+Status: OPEN.
+
+Acceptance impact:
+Mandatory for M01-01D integration acceptance.
+
+Reason:
+Mock API regression does not establish compatibility
+with the actual Django application and database.
+
+Target: R6.7.
+
+Closure criteria:
+
+- Start the actual local Django application.
+- Verify the intended PostgreSQL environment.
+- Verify platform, business and tenant API responses.
+- Verify published frontend content and metadata.
+- Verify navigation, favicon and tenant login links.
+- Verify hostname resolution and tenant boundaries.
+- Verify missing, inactive and unpublished tenant behavior.
+- Verify applicable negative request cases.
+- Build the frontend using the actual Django API origin.
+- Record commands, results and source revision.
+
+Do not treat mock-origin builds as actual Django
+integration evidence.
+
+Do not modify production data.
+
+Dual-engine and actual hosted deployment verification
+remain separate acceptance activities.
+
+### 11.9 DW-024 — Field development handbook
+
+Status: OPEN / PENDING.
+
+Owner-requested deliverable:
+
+`docs/engineering/Divisha_Field_Development_and_Testing_Handbook.md`
+
+Reason:
+The owner requires comprehensive technical guidance
+to independently introduce, modify, test and maintain
+future application fields.
+
+Existing tenants, fields, templates and layouts are
+reference implementations rather than final commercial
+product specifications.
+
+Proposed delivery trigger:
+After M01-01D acceptance, subject to owner-approved
+documentation scope.
+
+Closure criteria:
+
+- Explain the complete field development lifecycle.
+- Include actual file locations and code examples.
+- Explain database models, migrations and validation.
+- Explain tenant authorization and resource boundaries.
+- Explain management forms and draft-to-publish services.
+- Explain API schemas and frontend runtime contracts.
+- Explain TypeScript and rendering changes.
+- Include execution flow diagrams.
+- Include positive, negative and security tests.
+- Include migration and compatibility tests.
+- Include commands, troubleshooting and acceptance checks.
+- Distinguish public content from private business data.
+- Distinguish current implementation from future CMS design.
+- Explain rollback and release requirements.
+
+The handbook must be reviewed against the applicable
+verified source implementation.
+
+Revisit relevant chapters when M04 and M05 introduce
+the versioned CMS and data-driven frontend.
+
+This documentation requirement does not authorize
+premature product feature implementation.
+
+### 11.10 DW-025 — Durable evidence preservation
+
+Status: OPEN.
+
+Target: R6.6.6.
+
+Reason:
+Temporary operating-system directories may be removed
+during restart or cleanup.
+
+Risk:
+Loss of reproducible acceptance evidence and historical
+diagnostic results.
+
+Closure criteria:
+
+- Identify applicable final evidence directories.
+- Review evidence for sensitive information.
+- Preserve relevant artifacts outside temporary storage.
+- Record source checksums and execution context.
+- Preserve actual test counts and runtime outcomes.
+- Exclude credentials and private keys.
+- Record unavailable historical evidence.
+- Verify preserved evidence integrity.
+
+Do not commit raw operational logs automatically.
+
+### 11.11 Current next action
+
+Complete consolidated frontend security acceptance,
+runtime documentation and final regression verification.
+
+Then complete R6.6.6 evidence preservation, R6.7 actual
+Django integration and R6.8 M01-01D final acceptance.
+
+Architecture V2.2 and the approved development sequence
+remain unchanged.
+
+Existing deferred product work remains subject to
+approved milestone prerequisites.
+
+No commit, push, merge, deployment, database reset,
+hosting purchase or destructive operation is authorized
+by this reconciliation.

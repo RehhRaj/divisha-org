@@ -1,0 +1,356 @@
+===== 1. SOURCE REVIEW =====
+
+========================================
+FILE: backend/websites/navigation.py
+========================================
+     1	from .registry import BUSINESS_MENU_PRESETS, DEFAULT_MENU, MENU_PRESETS, TEMPLATE_MENU_DEFAULTS
+     2	
+     3	
+     4	def resolve_navigation(site, *, published):
+     5	    business_type = site.tenant.business_type.slug
+     6	    prefix = "published" if published else "draft"
+     7	    preset = getattr(site, f"{prefix}_menu_style")
+     8	    allowed_presets = BUSINESS_MENU_PRESETS.get(business_type, ())
+     9	    if not preset or not allowed_presets:
+    10	        return None
+    11	    if preset == DEFAULT_MENU:
+    12	        template = site.published_template if published else site.template
+    13	        preset = TEMPLATE_MENU_DEFAULTS.get(template, allowed_presets[0])
+    14	    if preset not in allowed_presets:
+    15	        return None
+    16	
+    17	    _, items, bottom_bar = MENU_PRESETS[preset]
+    18	    offering_label = {"restau": "Menu", "edu": "Programmes", "tour": "Packages"}[business_type]
+    19	    destinations = {"home": ("Home", "#home")}
+    20	    if getattr(site, f"{prefix}_offerings").strip() or getattr(site, f"{prefix}_cards"):
+    21	        destinations["offerings"] = (offering_label, "#offerings")
+    22	    if getattr(site, f"{prefix}_description").strip():
+    23	        destinations["about"] = ("About", "#about")
+    24	    if getattr(site, f"{prefix}_contact").strip():
+    25	        destinations["contact"] = ("Contact", "#contact")
+    26	    links = [
+    27	        {"label": destinations[item][0], "href": destinations[item][1]}
+    28	        for item in items if item in destinations
+    29	    ]
+    30	    return {
+    31	        "style": preset,
+    32	        "logo_url": getattr(site, f"{prefix}_logo_url") or None,
+    33	        "announcement": getattr(site, f"{prefix}_announcement").strip() if preset == "brand-store" else "",
+    34	        "links": links,
+    35	        "mobile_bottom_bar": bottom_bar and len(links) > 1,
+    36	    }
+
+========================================
+FILE: backend/websites/registry.py
+========================================
+     1	from dataclasses import dataclass
+     2	
+     3	
+     4	@dataclass(frozen=True)
+     5	class Template:
+     6	    key: str
+     7	    label: str
+     8	    layout: str
+     9	    palette: str
+    10	
+    11	
+    12	TEMPLATES = {
+    13	    "restau": (
+    14	        Template("restaurant-classic", "Restaurant Classic", "classic", "terracotta"),
+    15	        Template("restaurant-dhaba", "Dhaba", "split", "saffron"),
+    16	        Template("restaurant-bistro", "Bistro", "editorial", "wine"),
+    17	        Template("restaurant-cafe", "Café", "card", "coffee"),
+    18	        Template("restaurant-night", "Night Dining", "banner", "midnight"),
+    19	    ),
+    20	    "edu": (
+    21	        Template("education-classic", "Education Classic", "classic", "forest"),
+    22	        Template("education-admissions", "Admissions", "split", "navy"),
+    23	        Template("education-campus", "Campus", "editorial", "plum"),
+    24	        Template("education-learning", "Learning Studio", "card", "teal"),
+    25	        Template("education-open-day", "Open Day", "banner", "blue"),
+    26	    ),
+    27	    "tour": (
+    28	        Template("tour-explorer", "Explorer", "classic", "forest"),
+    29	        Template("tour-adventure", "Adventure", "split", "rust"),
+    30	        Template("tour-heritage", "Heritage", "editorial", "sand"),
+    31	        Template("tour-escape", "Escape", "card", "ocean"),
+    32	        Template("tour-holidays", "Holidays", "banner", "violet"),
+    33	    ),
+    34	}
+    35	
+    36	
+    37	def template_choices(business_type):
+    38	    return tuple((item.key, item.label) for item in TEMPLATES.get(business_type, ()))
+    39	
+    40	
+    41	TEMPLATE_CHOICES = tuple(
+    42	    choice for business_type in TEMPLATES for choice in template_choices(business_type)
+    43	)
+    44	
+    45	
+    46	MENU_PRESETS = {
+    47	    "quick-order": ("Quick Order", ("home", "offerings", "contact"), True),
+    48	    "brand-store": ("Brand Store", ("home", "offerings", "about", "contact"), False),
+    49	    "school": ("School", ("home", "offerings", "about", "contact"), False),
+    50	    "tour": ("Tour", ("home", "offerings", "contact"), False),
+    51	}
+    52	
+    53	BUSINESS_MENU_PRESETS = {
+    54	    "restau": ("quick-order", "brand-store"),
+    55	    "edu": ("school", "brand-store"),
+    56	    "tour": ("tour", "brand-store"),
+    57	}
+    58	
+    59	TEMPLATE_MENU_DEFAULTS = {
+    60	    "restaurant-dhaba": "quick-order",
+    61	    "restaurant-bistro": "brand-store",
+    62	    "restaurant-cafe": "brand-store",
+    63	}
+    64	
+    65	DEFAULT_MENU = "default"
+    66	
+    67	
+    68	def menu_choices(business_type):
+    69	    return (
+    70	        ("", "Existing header"),
+    71	        (DEFAULT_MENU, "Use website default"),
+    72	        *((key, MENU_PRESETS[key][0]) for key in BUSINESS_MENU_PRESETS.get(business_type, ())),
+    73	    )
+
+========================================
+FILE: frontend/templates/shared/SiteHeader.tsx
+========================================
+     1	import { MenuSearch } from "./MenuSearch";
+     2	import type { PublishedTenantSite, SiteNavigation } from "../types";
+     3	import styles from "./BasicSite.module.css";
+     4	
+     5	export function SiteHeader({ section, hours, contact, navigation, siteName, offerings, whatsappUrl }: {
+     6	  section?: string;
+     7	  hours?: string;
+     8	  contact?: string;
+     9	  navigation?: SiteNavigation | null;
+    10	  siteName: string;
+    11	  offerings?: PublishedTenantSite["offerings"];
+    12	  whatsappUrl?: string | null;
+    13	}) {
+    14	  if (navigation) {
+    15	    const hasStorefrontControls = navigation.style === "quick-order" || navigation.style === "brand-store";
+    16	    const links = navigation.links.map(({ label, href }) => (
+    17	      <a key={href} href={href} aria-current={href === "#home" ? "page" : undefined}>{label}</a>
+    18	    ));
+    19	    const brandAction = navigation.style === "brand-store"
+    20	      ? navigation.links.find(({ href }) => href === "#offerings")
+    21	      : undefined;
+    22	    const showBottomLinks = navigation.style === "quick-order" && navigation.mobile_bottom_bar;
+    23	
+    24	    return (
+    25	      <header className={styles.smartHeader} data-storefront={hasStorefrontControls || undefined}>
+    26	        {navigation.announcement && <p className={styles.announcement}>{navigation.announcement}</p>}
+    27	        <div className={styles.headerRow}>
+    28	          <a className={styles.brand} href="#home">
+    29	            {navigation.logo_url && <img src={navigation.logo_url} alt="" />}
+    30	            <span>{siteName}</span>
+    31	          </a>
+    32	          <nav className={styles.smartLinks} aria-label="Website navigation">{links}</nav>
+    33	          {hasStorefrontControls && (
+    34	            <div className={styles.headerActions}>
+    35	              {!!offerings?.length && <MenuSearch items={offerings} />}
+    36	              <details name="storefront-controls" className={styles.mobileMenu}>
+    37	                <summary aria-label="Open navigation" className={styles.headerControl}>
+    38	                  <span aria-hidden="true" className={styles.menuIcon} />
+    39	                </summary>
+    40	                <nav className={styles.headerPanel} aria-label="Mobile menu">{links}</nav>
+    41	              </details>
+    42	            </div>
+    43	          )}
+    44	        </div>
+    45	        {(showBottomLinks || brandAction || whatsappUrl) && (
+    46	          <nav className={styles.bottomNavigation} aria-label="Mobile shortcuts">
+    47	            {showBottomLinks && links}
+    48	            {brandAction && <a href={brandAction.href}>{brandAction.label}</a>}
+    49	            {whatsappUrl && <a href={whatsappUrl}>WhatsApp</a>}
+    50	          </nav>
+    51	        )}
+    52	      </header>
+    53	    );
+    54	  }
+    55	
+    56	  return (section || hours || contact) ? (
+    57	    <nav className={styles.links} aria-label="Website navigation">
+    58	      {section && <a href="#offerings">{section}</a>}
+    59	      {hours && <a href="#hours">Opening hours</a>}
+    60	      {contact && <a href="#contact">Contact</a>}
+    61	    </nav>
+    62	  ) : null;
+    63	}
+
+========================================
+FILE: frontend/templates/shared/BasicSite.tsx
+========================================
+     1	import type { ReactNode } from "react";
+     2	import type { TenantSiteProps } from "../types";
+     3	import { SiteHeader } from "./SiteHeader";
+     4	import { SiteFooter } from "./SiteFooter";
+     5	import styles from "./BasicSite.module.css";
+     6	
+     7	const layouts = {
+     8	  classic: styles.classic,
+     9	  split: styles.split,
+    10	  editorial: styles.editorial,
+    11	  card: styles.card,
+    12	  banner: styles.banner,
+    13	};
+    14	
+    15	export function BasicSite({ page, loginUrl, section }: TenantSiteProps & {
+    16	  section?: { title: string; content: ReactNode };
+    17	}) {
+    18	  const layout = page.presentation?.layout ?? "classic";
+    19	  const palette = page.presentation?.palette ??
+    20	    (page.template === "education-classic" ? "forest" : "terracotta");
+    21	  const layoutClass = Object.hasOwn(layouts, layout)
+    22	    ? layouts[layout as keyof typeof layouts]
+    23	    : layouts.classic;
+    24	
+    25	  const storefrontStyle = page.navigation?.style;
+    26	  const hasStorefront = !!page.design || storefrontStyle === "quick-order" || storefrontStyle === "brand-store";
+    27	  const offeringLink = page.navigation?.links.find(({ href }) => href === "#offerings");
+    28	  const showBottomNavigation = page.navigation && (
+    29	    page.navigation.mobile_bottom_bar || page.whatsapp_url || (storefrontStyle === "brand-store" && offeringLink)
+    30	  );
+    31	
+    32	  return (
+    33	    <main className={`${styles.site} ${layoutClass}`} data-palette={palette} data-design={page.design || undefined} id="home"
+    34	      data-storefront={hasStorefront || undefined}
+    35	      data-bottom-navigation={!!showBottomNavigation || undefined}>
+    36	      <SiteHeader section={section?.title} hours={page.hours} contact={page.contact}
+    37	        navigation={page.navigation} siteName={page.site_name?.trim() || page.title}
+    38	        offerings={page.offerings} whatsappUrl={page.whatsapp_url} />
+    39	      <article className={styles.content}>
+    40	        <header className={hasStorefront || page.hero_image_url ? styles.storefrontHero : undefined} data-style={storefrontStyle}>
+    41	          {page.hero_image_url && <img className={styles.heroImage} src={page.hero_image_url} alt="" />}
+    42	          <div className={hasStorefront || page.hero_image_url ? styles.heroCopy : undefined}>
+    43	            <h1>{page.title}</h1>
+    44	            {((offeringLink && hasStorefront) || page.whatsapp_url) && (
+    45	              <div className={styles.heroActions}>
+    46	                {offeringLink && hasStorefront && (
+    47	                  <a href={offeringLink.href}>{storefrontStyle === "quick-order" ? `Browse ${offeringLink.label.toLowerCase()}` : offeringLink.label}</a>
+    48	                )}
+    49	                {page.whatsapp_url && <a href={page.whatsapp_url}>WhatsApp enquiry</a>}
+    50	              </div>
+    51	            )}
+    52	          </div>
+    53	        </header>
+    54	        <div id="about" className={styles.details}><p>{page.description}</p>{page.story_image_url && <img className={styles.storyImage} src={page.story_image_url} alt="" />}</div>
+    55	      </article>
+    56	      {section && (
+    57	        <section id="offerings" className={styles.section}>
+    58	          <h2>{section.title}</h2>
+    59	          {page.design ? <div className={styles.cards}>{page.offerings?.map((item, i) => <article className={styles.featureCard} key={i}>{item.image_url && <img src={item.image_url} alt="" loading="lazy" />}<div><h3>{item.name}</h3><p>{item.detail}</p>{page.whatsapp_url && <a href={page.whatsapp_url}>Enquire</a>}</div></article>)}</div> : section.content}
+    60	        </section>
+    61	      )}
+    62	      {page.hours && (
+    63	        <section id="hours" className={styles.section}>
+    64	          <h2>Opening hours</h2>
+    65	          <p>{page.hours}</p>
+    66	        </section>
+    67	      )}
+    68	      {page.contact && (
+    69	        <section id="contact" className={styles.section}>
+    70	          <h2>Contact</h2>
+    71	          <p>
+    72	            {page.contact.split(/\r?\n/).map((text, index) => {
+    73	              const line = text.trim();
+    74	              const phone = line.replace(/[ ().-]/g, "");
+    75	              const href = /^\+?\d{7,15}$/.test(phone) ? `tel:${phone}`
+    76	                : /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(line) ? `mailto:${line}`
+    77	                : undefined;
+    78	              return <span key={index}>{index > 0 && <br />}{href ? <a href={href}>{line}</a> : line}</span>;
+    79	            })}
+    80	          </p>
+    81	        </section>
+    82	      )}
+    83	      <SiteFooter loginUrl={loginUrl} />
+    84	    </main>
+    85	  );
+    86	}
+
+========================================
+FILE: frontend/templates/TenantSite.tsx
+========================================
+     1	import { renderers } from "./registry";
+     2	import { BasicSite } from "./shared/BasicSite";
+     3	import type { TenantSiteProps } from "./types";
+     4	
+     5	export function TenantSite(props: TenantSiteProps) {
+     6	  const entry = renderers.get(props.page.template);
+     7	  const Renderer = entry?.businessType === props.page.business_type ? entry.render : BasicSite;
+     8	  return <Renderer {...props} />;
+     9	}
+
+========================================
+FILE: frontend/templates/registry.ts
+========================================
+     1	import type { ComponentType } from "react";
+     2	import { EducationSite } from "./education/EducationSite";
+     3	import { RestaurantSite } from "./restaurant/RestaurantSite";
+     4	import { TourSite } from "./tour/TourSite";
+     5	import type { TenantSiteProps } from "./types";
+     6	
+     7	// Django supplies the published layout and palette for each catalog key.
+     8	export const renderers = new Map<string, { businessType: string; render: ComponentType<TenantSiteProps> }>([
+     9	  ["restaurant-classic", { businessType: "restau", render: RestaurantSite }],
+    10	  ["restaurant-dhaba", { businessType: "restau", render: RestaurantSite }],
+    11	  ["restaurant-bistro", { businessType: "restau", render: RestaurantSite }],
+    12	  ["restaurant-cafe", { businessType: "restau", render: RestaurantSite }],
+    13	  ["restaurant-night", { businessType: "restau", render: RestaurantSite }],
+    14	  ["education-classic", { businessType: "edu", render: EducationSite }],
+    15	  ["education-admissions", { businessType: "edu", render: EducationSite }],
+    16	  ["education-campus", { businessType: "edu", render: EducationSite }],
+    17	  ["education-learning", { businessType: "edu", render: EducationSite }],
+    18	  ["education-open-day", { businessType: "edu", render: EducationSite }],
+    19	  ["tour-explorer", { businessType: "tour", render: TourSite }],
+    20	  ["tour-adventure", { businessType: "tour", render: TourSite }],
+    21	  ["tour-heritage", { businessType: "tour", render: TourSite }],
+    22	  ["tour-escape", { businessType: "tour", render: TourSite }],
+    23	  ["tour-holidays", { businessType: "tour", render: TourSite }],
+    24	]);
+===== 2. DEFAULT NAVIGATION INVENTORY =====
+apexacademy-edu.localhost:3000 | Template: education-classic | Business: edu | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+horizon-edu.localhost:3000 | Template: education-classic | Business: edu | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-copper-restau.localhost:3000 | Template: restaurant-bistro | Business: restau | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-fort-tour.localhost:3000 | Template: tour-heritage | Business: tour | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-highway-restau.localhost:3000 | Template: restaurant-cafe | Business: restau | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-maple-edu.localhost:3000 | Template: education-classic | Business: edu | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-oak-edu.localhost:3000 | Template: education-campus | Business: edu | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-river-edu.localhost:3000 | Template: education-admissions | Business: edu | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-summit-tour.localhost:3000 | Template: tour-explorer | Business: tour | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-tandoor-restau.localhost:3000 | Template: restaurant-classic | Business: restau | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+pilot-wild-tour.localhost:3000 | Template: tour-adventure | Business: tour | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+teal-restau.localhost:3000 | Template: restaurant-classic | Business: restau | Navigation: null | Offerings: 0 | Contact: False | Hours: False
+Default navigation responses: 12
+===== 3. EVIDENCE CHECKSUMS =====
+default-navigation.log: OK
+navigation-source-review.log: OK
+===== 4. SOURCE INTEGRITY =====
+frontend/lib/environment.ts: OK
+frontend/lib/server-environment.ts: OK
+frontend/lib/page-contract.ts: OK
+frontend/app/[[...slug]]/page.tsx: OK
+frontend/templates/types.ts: OK
+frontend/tests/environment.test.cjs: OK
+frontend/tests/page-contract.test.cjs: OK
+frontend/tests/runtime/run-tests.sh: OK
+frontend/tests/runtime/mock_api.py: OK
+frontend/tests/runtime/create-test-tls.sh: OK
+frontend/package.json: OK
+frontend/package-lock.json: OK
+docs/engineering/Engineering_Disclosure_Register.md: OK
+docs/engineering/Deferred_Work_Register.md: OK
+docs/engineering/ED-R6.6.5-01.md: OK
+frontend/tests/runtime/README.md: OK
+===== 5. GIT INTEGRITY =====
+PASS: Tracked diff check
+441064ff32ce6d9063f164e4bc6375bd4a16a0c4
+===== 6. EVIDENCE LOCATION =====
+/tmp/divisha-navigation-review.lanoQH
+===== R6.7.6B.2 COMPLETE =====
