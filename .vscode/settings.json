@@ -3,6 +3,18 @@
         {
             "folderPath": "divisha-org/backend/websites/",
             "color": "foldercolorizer.color_00afd7"
+        },
+        {
+            "folderPath": "divisha-org dec 2026/backend/",
+            "color": "foldercolorizer.color_0087af"
+        },
+        {
+            "folderPath": "divisha-org dec 2026/frontend/",
+            "color": "foldercolorizer.color_87ff5f"
+        },
+        {
+            "folderPath": "divisha-org dec 2026/frontend/app/security-boundary-test/",
+            "color": "foldercolorizer.color_005fd7"
         }
     ]
 }

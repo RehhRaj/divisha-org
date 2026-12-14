@@ -1,0 +1,342 @@
+===== 1. EVIDENCE CHAIN VERIFICATION =====
+acceptance-summary.log: OK
+backend-source-verification.log: OK
+evidence-checksums.log: OK
+evidence-inventory.log: OK
+frontend-source-verification.log: OK
+git-head.log: OK
+git-status.log: OK
+===== 2. INTEGRATION ACCEPTANCE RECORD =====
+# Divisha Business OS
+
+## R6.7 - Actual Django Integration Acceptance
+
+Milestone: M01-01D
+Review date: 2026-12-12
+Architecture baseline: Divisha V2.2
+Branch: feature/next-mvp-v1-2026-12-07
+Git HEAD: 441064ff32ce6d9063f164e4bc6375bd4a16a0c4
+Build ID: vsoLdcT4TFsXtrqHbTaZy
+
+## 1. Verified local environment
+
+- Python 3.12.3
+- Django 6.1.3
+- PostgreSQL 16.11
+- Next.js 16.4.6
+- React 19.3.1
+- Node.js 22.18.0
+- npm 11.6.4
+- Django API: 127.0.0.1:8000
+- Next.js: local production build on port 3000
+
+## 2. Positive integration results
+
+| Verification | Result |
+|---|---:|
+| Actual Django API, 24 hosts | 120/120 |
+| Actual Next.js rendering, 24 hosts | 120/120 |
+| Corrected API contract checks | 75/75 |
+| Metadata | 96/96 |
+| Published navigation | 66/66 |
+| Empty navigation | 12/12 |
+| Login and WhatsApp links | 100/100 |
+| Controlled URL security | 10/10 |
+
+Positive integration assertions: 599/599.
+Additional controlled URL assertions: 10/10.
+
+These counts include overlapping assertions and
+are not independent automated test counts.
+
+## 3. Negative integration and isolation
+
+| Verification | Result |
+|---|---:|
+| Negative Django API | 75/75 |
+| Negative Next.js routes | 60/60 |
+| Concurrent tenant isolation | 310/310 |
+| Actual request deduplication | 56/56 |
+
+Negative integration assertions: 501/501.
+
+Concurrent browser-facing HTTP requests: 40.
+Successful tenant responses: 30.
+Expected unknown-tenant responses: 10.
+
+Deduplication scenarios: 6.
+Frontend requests: 23.
+Expected backend API calls: 20.
+Observed backend API calls: 20.
+Unique backend request IDs: 20.
+
+No late duplicate calls were observed within
+the defined observation window.
+
+## 4. Actual Django regression suite
+
+Django websites regression tests: 46/46 PASS.
+
+Coverage included:
+
+- Inactive tenant rejection.
+- Unpublished website rejection.
+- Missing website rejection.
+- Unknown domain rejection.
+- Prevention of fallback to a landing page.
+- Draft and published content separation.
+- Tenant-scoped website operations.
+- Existing authorization and audit behaviour.
+
+Temporary PostgreSQL test database was removed.
+
+Application database inventory counts were unchanged.
+
+Inventory count equality is not proof that every
+database row remained byte-for-byte identical.
+
+## 5. Browser verification
+
+Reported browser verification results: 167/167.
+
+Responsive website/viewport combinations: 18/18.
+
+Chrome browser checks: 24/24.
+
+Default favicon HTML references: 4/4.
+Custom favicon HTML references: 2/2.
+Chrome favicon visibility: 6/6.
+
+Negative browser routes: 5/5.
+Tenant login navigation: 5/5.
+
+Confirmed unresolved browser application defects: 0.
+
+## 6. Historical frontend regression baseline
+
+Permanent frontend automated tests: 255.
+
+- Environment tests: 83.
+- Published page contract tests: 172.
+
+Three runtime profiles:
+
+- Local localhost.
+- Local custom development domain.
+- Hosted HTTPS simulation.
+
+Automated test executions across profiles: 765.
+
+Runtime scenarios: 36 per profile.
+Total runtime scenario executions: 108.
+
+TypeScript and production build verification passed.
+
+Hosted simulation is not actual hosted deployment
+verification.
+
+## 7. Existing sample data
+
+Business types: 3.
+Tenants: 17.
+Domains: 20.
+Websites: 17.
+Published websites: 17.
+Landing pages: 4.
+
+Observed template variants: 11 of 15.
+
+Existing content, fields, templates and layouts
+are development reference implementations.
+
+They are not the final commercial product design.
+
+Completing all sample content is outside this
+milestone's approved scope.
+
+## 8. Historical diagnostic corrections
+
+### API contract diagnostic
+
+The initial integration harness incorrectly passed
+a policy object to a positional boolean parameter.
+
+The original result was 74/75.
+
+The corrected positional invocation passed 75/75.
+
+No production source modification was needed.
+
+### Favicon diagnostic
+
+The initial diagnostic incorrectly assumed that
+a public static favicon directory existed.
+
+The actual implementation uses an inline SVG
+data URI for the default favicon.
+
+The corrected diagnostic passed 6/6.
+
+No production source modification was needed.
+
+Historical failed diagnostic evidence is retained.
+
+## 9. Engineering limitations
+
+- Execution results are owner-reported.
+- Independent assistant execution of the complete
+  local integration suite was not performed.
+- Screenshot evidence is unavailable.
+- Physical mobile device testing was not performed.
+- Browser hydration verification was a smoke test.
+- The earlier Firefox favicon visibility observation
+  was not conclusively explained.
+- External image provider availability was not
+  exhaustively verified.
+- Actual integration used healthy and not-found
+  Django responses. Controlled transport and
+  malformed-response failures used mock fixtures.
+- Concurrent request verification is not a load
+  or performance benchmark.
+- WeakMap request deduplication remains conditional
+  on the verified framework behaviour.
+- Framework upgrades require mandatory regression.
+- Database-level tenant isolation and PostgreSQL
+  RLS are not established by this acceptance.
+- Actual hosted deployment remains unverified.
+- Off-device evidence backup remains unverified.
+
+## 10. Source and evidence integrity
+
+Selected permanent evidence directories: 22/22 PASS.
+
+Frontend and documentation checksums: 16/16 PASS.
+
+Backend Python source checksums: 47/47 PASS.
+
+Git HEAD: unchanged.
+Build ID: unchanged.
+Git whitespace validation: PASS.
+
+Evidence checksum validation confirms integrity
+against recorded manifests, not independent
+reproduction of the underlying test results.
+
+## 11. Unrelated working tree entries
+
+Exclude from milestone commit:
+
+- .vscode/settings.json
+- allfiles.txt
+- donotconsider.txt
+
+No automatic deletion, restoration or staging
+is authorized.
+
+## 12. Acceptance disposition
+
+R6.7 local actual Django integration:
+PASS within the tested scope.
+
+Screenshot evidence limitation:
+Disclosed; final milestone disposition pending.
+
+Framework compatibility:
+Conditionally accepted for the verified versions.
+
+M01-01D final engineering acceptance:
+Pending R6.8.
+
+M01-01E dual-engine verification:
+Pending.
+
+M01-01F actual hosted verification:
+Pending.
+
+M01-01G documentation and acceptance:
+Pending.
+
+Remaining kernel security and database-level
+tenant isolation work remains mandatory.
+
+Architecture V2.2 and the approved development
+roadmap remain unchanged.
+
+No commit, push, merge or production deployment
+is authorized by this record.
+
+===== 3. FRONTEND SOURCE INTEGRITY =====
+frontend/lib/environment.ts: OK
+frontend/lib/server-environment.ts: OK
+frontend/lib/page-contract.ts: OK
+frontend/app/[[...slug]]/page.tsx: OK
+frontend/templates/types.ts: OK
+frontend/tests/environment.test.cjs: OK
+frontend/tests/page-contract.test.cjs: OK
+frontend/tests/runtime/run-tests.sh: OK
+frontend/tests/runtime/mock_api.py: OK
+frontend/tests/runtime/create-test-tls.sh: OK
+frontend/package.json: OK
+frontend/package-lock.json: OK
+docs/engineering/Engineering_Disclosure_Register.md: OK
+docs/engineering/Deferred_Work_Register.md: OK
+docs/engineering/ED-R6.6.5-01.md: OK
+frontend/tests/runtime/README.md: OK
+===== 4. BACKEND SOURCE INTEGRITY =====
+backend/config/__init__.py: OK
+backend/config/settings.py: OK
+backend/config/test_settings.py: OK
+backend/config/urls.py: OK
+backend/config/wsgi.py: OK
+backend/kernel/__init__.py: OK
+backend/kernel/middleware.py: OK
+backend/kernel/migrations/0001_initial.py: OK
+backend/kernel/migrations/__init__.py: OK
+backend/kernel/models.py: OK
+backend/kernel/policy.py: OK
+backend/kernel/resources.py: OK
+backend/kernel/test_fixtures.py: OK
+backend/kernel/test_policy.py: OK
+backend/kernel/test_resources.py: OK
+backend/manage.py: OK
+backend/tenancy/__init__.py: OK
+backend/tenancy/migrations/0001_initial.py: OK
+backend/tenancy/migrations/__init__.py: OK
+backend/tenancy/models.py: OK
+backend/websites/__init__.py: OK
+backend/websites/api.py: OK
+backend/websites/content.py: OK
+backend/websites/management/__init__.py: OK
+backend/websites/management/commands/__init__.py: OK
+backend/websites/management/commands/seed_demo_sites.py: OK
+backend/websites/management/commands/seed_landings.py: OK
+backend/websites/management/commands/seed_stage.py: OK
+backend/websites/management/commands/seed_template_pilot.py: OK
+backend/websites/migrations/0001_initial.py: OK
+backend/websites/migrations/0002_landingpage.py: OK
+backend/websites/migrations/0003_expand_template_choices.py: OK
+backend/websites/migrations/0004_website_draft_contact_website_draft_hours_and_more.py: OK
+backend/websites/migrations/0005_website_favicon_urls.py: OK
+backend/websites/migrations/0006_website_navigation.py: OK
+backend/websites/migrations/0007_storefront_content.py: OK
+backend/websites/migrations/0008_reusable_design.py: OK
+backend/websites/migrations/__init__.py: OK
+backend/websites/models.py: OK
+backend/websites/navigation.py: OK
+backend/websites/platform_admin.py: OK
+backend/websites/registry.py: OK
+backend/websites/resources.py: OK
+backend/websites/services.py: OK
+backend/websites/test_demo_sites.py: OK
+backend/websites/tests.py: OK
+backend/websites/views.py: OK
+===== 5. BASELINE INTEGRITY =====
+PASS: Branch, source, HEAD and build integrity
+===== 6. EVIDENCE CHECKSUMS =====
+INTEGRATION_ACCEPTANCE.md: OK
+backend-source-verification.log: OK
+frontend-source-verification.log: OK
+previous-evidence.log: OK
+===== PERMANENT EVIDENCE LOCATION =====
+/home/papa/divisha-test-evidence/R6.7-final-20261212-231101.QEi8K1
+===== R6.7.9B COMPLETE =====

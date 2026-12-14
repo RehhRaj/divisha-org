@@ -1,0 +1,154 @@
+===== 1. ENGINEERING BASELINE =====
+feature/next-mvp-v1-2026-12-07
+PASS: Branch, HEAD and build integrity
+===== 2. PERMANENT EVIDENCE CHAIN =====
+Verifying: R6.6.5-final-20261212-144740.kkhhwl
+PASS | R6.6.5-final-20261212-144740.kkhhwl
+Verifying: R6.7-recovery-20261212-213105.lo6p0Z
+PASS | R6.7-recovery-20261212-213105.lo6p0Z
+Verifying: R6.7-actual-api-20261212-213246.E3Z3XE
+PASS | R6.7-actual-api-20261212-213246.E3Z3XE
+Verifying: R6.7-actual-render-20261212-213347.3uES6e
+PASS | R6.7-actual-render-20261212-213347.3uES6e
+Verifying: R6.7-consolidated-20261212-213817.Y4T20S
+PASS | R6.7-consolidated-20261212-213817.Y4T20S
+Verifying: R6.7-contract-diagnosis-20261212-214120.2Y8GbP
+PASS | R6.7-contract-diagnosis-20261212-214120.2Y8GbP
+Verifying: R6.7-contract-corrected-20261212-214628.pIQ1f0
+PASS | R6.7-contract-corrected-20261212-214628.pIQ1f0
+Verifying: R6.7-negative-api-20261212-214812.otZmon
+PASS | R6.7-negative-api-20261212-214812.otZmon
+Verifying: R6.7-negative-frontend-20261212-214958.o05rx5
+PASS | R6.7-negative-frontend-20261212-214958.o05rx5
+Verifying: R6.7-concurrent-isolation-20261212-215122.arwBBG
+PASS | R6.7-concurrent-isolation-20261212-215122.arwBBG
+Verifying: R6.7-dedup-readiness-20261212-215225.NNmubm
+PASS | R6.7-dedup-readiness-20261212-215225.NNmubm
+Verifying: R6.7-dedup-log-inspection-20261212-215700.H1YrKZ
+PASS | R6.7-dedup-log-inspection-20261212-215700.H1YrKZ
+Verifying: R6.7-actual-dedup-20261212-215848.zkgfcf
+PASS | R6.7-actual-dedup-20261212-215848.zkgfcf
+Verifying: R6.7-inactive-unpublished-review-20261212-220206.V3pcSX
+PASS | R6.7-inactive-unpublished-review-20261212-220206.V3pcSX
+Verifying: R6.7-test-readiness-20261212-220436.O9sA1x
+PASS | R6.7-test-readiness-20261212-220436.O9sA1x
+Verifying: R6.7-websites-regression-20261212-220553.RG65kV
+PASS | R6.7-websites-regression-20261212-220553.RG65kV
+Verifying: R6.7-negative-acceptance-20261212-220803.YMC66j
+PASS | R6.7-negative-acceptance-20261212-220803.YMC66j
+Verifying: R6.7-browser-readiness-20261212-220916.t5etzi
+PASS | R6.7-browser-readiness-20261212-220916.t5etzi
+Verifying: R6.7-browser-image-review-20261212-222637.jIDbuo
+PASS | R6.7-browser-image-review-20261212-222637.jIDbuo
+Verifying: R6.7-favicon-corrected-20261212-224626.AjtBEH
+PASS | R6.7-favicon-corrected-20261212-224626.AjtBEH
+Verifying: R6.7-browser-acceptance-20261212-230535.9wzdyr
+PASS | R6.7-browser-acceptance-20261212-230535.9wzdyr
+Verifying: R6.7-browser-final-20261212-230656.MZtn9N
+PASS | R6.7-browser-final-20261212-230656.MZtn9N
+Verified evidence directories: 22/22
+===== 3. FRONTEND SOURCE INTEGRITY =====
+frontend/lib/environment.ts: OK
+frontend/lib/server-environment.ts: OK
+frontend/lib/page-contract.ts: OK
+frontend/app/[[...slug]]/page.tsx: OK
+frontend/templates/types.ts: OK
+frontend/tests/environment.test.cjs: OK
+frontend/tests/page-contract.test.cjs: OK
+frontend/tests/runtime/run-tests.sh: OK
+frontend/tests/runtime/mock_api.py: OK
+frontend/tests/runtime/create-test-tls.sh: OK
+frontend/package.json: OK
+frontend/package-lock.json: OK
+docs/engineering/Engineering_Disclosure_Register.md: OK
+docs/engineering/Deferred_Work_Register.md: OK
+docs/engineering/ED-R6.6.5-01.md: OK
+frontend/tests/runtime/README.md: OK
+===== 4. BACKEND SOURCE INTEGRITY =====
+backend/config/__init__.py: OK
+backend/config/settings.py: OK
+backend/config/test_settings.py: OK
+backend/config/urls.py: OK
+backend/config/wsgi.py: OK
+backend/kernel/__init__.py: OK
+backend/kernel/middleware.py: OK
+backend/kernel/migrations/0001_initial.py: OK
+backend/kernel/migrations/__init__.py: OK
+backend/kernel/models.py: OK
+backend/kernel/policy.py: OK
+backend/kernel/resources.py: OK
+backend/kernel/test_fixtures.py: OK
+backend/kernel/test_policy.py: OK
+backend/kernel/test_resources.py: OK
+backend/manage.py: OK
+backend/tenancy/__init__.py: OK
+backend/tenancy/migrations/0001_initial.py: OK
+backend/tenancy/migrations/__init__.py: OK
+backend/tenancy/models.py: OK
+backend/websites/__init__.py: OK
+backend/websites/api.py: OK
+backend/websites/content.py: OK
+backend/websites/management/__init__.py: OK
+backend/websites/management/commands/__init__.py: OK
+backend/websites/management/commands/seed_demo_sites.py: OK
+backend/websites/management/commands/seed_landings.py: OK
+backend/websites/management/commands/seed_stage.py: OK
+backend/websites/management/commands/seed_template_pilot.py: OK
+backend/websites/migrations/0001_initial.py: OK
+backend/websites/migrations/0002_landingpage.py: OK
+backend/websites/migrations/0003_expand_template_choices.py: OK
+backend/websites/migrations/0004_website_draft_contact_website_draft_hours_and_more.py: OK
+backend/websites/migrations/0005_website_favicon_urls.py: OK
+backend/websites/migrations/0006_website_navigation.py: OK
+backend/websites/migrations/0007_storefront_content.py: OK
+backend/websites/migrations/0008_reusable_design.py: OK
+backend/websites/migrations/__init__.py: OK
+backend/websites/models.py: OK
+backend/websites/navigation.py: OK
+backend/websites/platform_admin.py: OK
+backend/websites/registry.py: OK
+backend/websites/resources.py: OK
+backend/websites/services.py: OK
+backend/websites/test_demo_sites.py: OK
+backend/websites/tests.py: OK
+backend/websites/views.py: OK
+===== 5. CURRENT WORKING TREE =====
+## feature/next-mvp-v1-2026-12-07...origin/feature/next-mvp-v1-2026-12-07
+ M .vscode/settings.json
+ M docs/engineering/Deferred_Work_Register.md
+ M docs/engineering/Engineering_Disclosure_Register.md
+ M frontend/app/[[...slug]]/page.tsx
+ M frontend/templates/types.ts
+?? Consolidated-integration-acceptance-record.txt
+?? Divisha-R6.8.1-Official-Documents.txt
+?? R6.8.1-review-source.txt
+?? allfiles.txt
+?? docs/engineering/ED-R6.6.5-01.md
+?? donotconsider.txt
+?? frontend/lib/
+?? frontend/tests/
+441064f docs: record Divisha development checkpoint 2026-12-10
+===== 6. ACCEPTANCE SUMMARY =====
+Milestone: M01-01D
+Step: R6.7.9A
+Evidence directories: 22/22
+Frontend source integrity: PASS
+Backend source integrity: PASS
+Git HEAD: 441064ff32ce6d9063f164e4bc6375bd4a16a0c4
+Build ID: vsoLdcT4TFsXtrqHbTaZy
+Git whitespace validation: PASS
+Historical diagnostic failures preserved
+Screenshot evidence: unavailable
+Evidence chain integrity: PASS
+Final milestone acceptance: pending
+===== 7. NEW EVIDENCE CHECKSUMS =====
+acceptance-summary.log: OK
+backend-source-verification.log: OK
+evidence-checksums.log: OK
+evidence-inventory.log: OK
+frontend-source-verification.log: OK
+git-head.log: OK
+git-status.log: OK
+===== PERMANENT EVIDENCE LOCATION =====
+/home/papa/divisha-test-evidence/R6.7-integration-acceptance-20261212-232331.bAGcJE
+===== R6.7.9A COMPLETE =====
